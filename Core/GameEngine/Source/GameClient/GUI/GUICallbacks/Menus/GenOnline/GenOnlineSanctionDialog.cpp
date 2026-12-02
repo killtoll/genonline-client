@@ -31,10 +31,16 @@
 #include "GameClient/WindowLayout.h"
 #include "GameNetwork/GenOnline/GenOnlineInclude.h"
 #include "GameNetwork/GenOnline/GenOnlineAuth.h"
+#include "GameNetwork/GenOnline/GenOnlineClientFile.h"
+#include "GameNetwork/GenOnline/GenOnlineDefines.h"
+#include "GameNetwork/GenOnline/GenOnlineInit.h"
 #include "GameNetwork/GenOnline/GenOnlineInterfaces.h"
 #include "GameNetwork/GenOnline/GenOnlineLobbyInterface.h"
 #include "GameNetwork/GenOnline/GenOnlineRoomsInterface.h"
 #include "GameNetwork/GenOnline/GenOnlineRealtimeBridge.h"
+
+#include <filesystem>
+#include <fstream>
 
 using namespace GenOnlineRealtime;
 
@@ -56,6 +62,7 @@ struct Dialog
 	int64_t user = 0;
 	std::wstring name;
 	int duration = 0;
+	std::filesystem::path notePath;
 	bool confirming = false;
 	bool sending = false;
 	std::optional<SanctionContext> context;
@@ -124,6 +131,21 @@ void finish()
 
 void send()
 {
+	if (!s_dialog.notePath.empty())
+	{
+		const std::string note = to_utf8(GadgetTextEntryGetText(s_dialog.reason).str());
+		std::error_code error;
+		std::filesystem::create_directories(s_dialog.notePath.parent_path(), error);
+		const auto path = s_dialog.notePath.wstring();
+		if (!error && (GenOnlineClientFile::CreateNew(path, note) || GenOnlineClientFile::WriteExisting(path, note)))
+		{
+			finish();
+			return;
+		}
+		setMessage(L"Could not save your note.");
+		return;
+	}
+
 	SanctionBody body;
 	const std::string reason = to_utf8(GadgetTextEntryGetText(s_dialog.reason).str());
 	switch (BuildSanctionBody(s_dialog.type, s_dialog.duration, reason, s_dialog.context, body))
@@ -271,8 +293,8 @@ void GenOnlineCloseSanctionDialog()
 	finish();
 }
 
-void GenOnlineOpenSanctionDialog(SanctionType type, int64_t userID, const UnicodeString &name, std::optional<SanctionContext> context,
-	std::function<void(const std::wstring &)> notify)
+static void openDialog(SanctionType type, int64_t userID, const UnicodeString &name, std::optional<SanctionContext> context,
+	std::function<void(const std::wstring &)> notify, std::filesystem::path notePath)
 {
 	finish();
 	if (TheWindowManager == nullptr || userID <= 0)
@@ -308,6 +330,7 @@ void GenOnlineOpenSanctionDialog(SanctionType type, int64_t userID, const Unicod
 		deleteInstance(layout);
 		return;
 	}
+	d.notePath = std::move(notePath);
 	d.type = type;
 	d.user = userID;
 	d.name = name.str();
@@ -327,6 +350,22 @@ void GenOnlineOpenSanctionDialog(SanctionType type, int64_t userID, const Unicod
 	GadgetButtonSetText(s_dialog.cancel, TheGameText->fetch("GUI:Cancel"));
 	setConfirming(false);
 	setMessage(std::wstring());
+	if (!s_dialog.notePath.empty())
+	{
+		GadgetStaticTextSetText(s_dialog.title, UnicodeString((std::wstring(L"Note for ") + name.str()).c_str()));
+		GadgetStaticTextSetText(s_dialog.reasonLabel, UnicodeString(L"Private note saved on this PC"));
+		GadgetButtonSetText(s_dialog.confirm, UnicodeString(L"Save"));
+		std::ifstream file(s_dialog.notePath, std::ios::binary);
+		if (file)
+		{
+			char text[2049];
+			file.read(text, sizeof(text));
+			if (!file.bad() && file.gcount() < static_cast<std::streamsize>(sizeof(text)))
+			{
+				GadgetTextEntrySetText(s_dialog.reason, UnicodeString(from_utf8(std::string(text, file.gcount())).c_str()));
+			}
+		}
+	}
 
 	s_dialog.root->winSetSystemFunc(dialogSystem);
 	s_dialog.root->winSetInputFunc(dialogInput);
@@ -335,6 +374,26 @@ void GenOnlineOpenSanctionDialog(SanctionType type, int64_t userID, const Unicod
 	s_dialog.root->winBringToTop();
 	TheWindowManager->winSetModal(s_dialog.root);
 	TheWindowManager->winSetFocus(s_dialog.reason);
+}
+
+void GenOnlineOpenSanctionDialog(SanctionType type, int64_t userID, const UnicodeString &name, std::optional<SanctionContext> context,
+	std::function<void(const std::wstring &)> notify)
+{
+	openDialog(type, userID, name, std::move(context), std::move(notify), {});
+}
+
+void GenOnlineOpenPlayerNote(int64_t userID, const UnicodeString &name)
+{
+	auto *auth = GenOnlineServicesManager::GetInterface<GenOnlineAuthInterface>();
+	const int64_t owner = auth != nullptr ? auth->GetUserID() : 0;
+	const auto location = GenOnlineClientFile::RootFolder();
+	if (location.empty() || owner <= 0 || userID <= 0)
+	{
+		GenOnlineShowNotificationBox(AsciiString::TheEmptyString, UnicodeString(L"Local player notes are unavailable."), false);
+		return;
+	}
+	auto path = std::filesystem::path(location) / "kt-player-notes" / GenOnlineServicesManager::EnvironmentName() / std::to_string(owner) / (std::to_string(userID) + ".txt");
+	openDialog(SanctionType::Kick, userID, name, {}, {}, std::move(path));
 }
 
 std::optional<SanctionContext> GenOnlinePlaceSanctionContext(int64_t userID)

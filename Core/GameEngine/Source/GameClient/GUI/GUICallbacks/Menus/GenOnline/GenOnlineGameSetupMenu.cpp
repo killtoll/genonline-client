@@ -31,6 +31,7 @@
 
 #include "GameClient/GenOnlineChatWrap.h"
 #include "GameClient/GenOnlineMenus.h"
+#include "GameClient/GenOnlineSanctionDialog.h"
 #include "GameClient/GenOnlineMiniProfile.h"
 #include "GameClient/GenOnlineUserSection.h"
 
@@ -1988,6 +1989,21 @@ static void updateVotesInfo(GenOnlineLobbyInterface *pLobbyInterface)
 	}
 }
 
+static Int stagingNoteChoice[MAX_SLOTS];
+
+static void populateStagingSlotChoices(Int i, Bool showNote)
+{
+	GameWindow *combo = comboBoxPlayer[i];
+	GadgetComboBoxReset(combo);
+	const char *choices[] = { "GUI:Open", "GUI:Closed", "GUI:EasyAI", "GUI:MediumAI", "GUI:HardAI" };
+	for (const char *choice : choices)
+		GadgetComboBoxAddEntry(combo, TheGameText->fetch(choice), GameSpyColor[GSCOLOR_PLAYER_NORMAL]);
+	stagingNoteChoice[i] = showNote
+		? GadgetComboBoxAddEntry(combo, UnicodeString(L"Note"), GameSpyColor[GSCOLOR_PLAYER_NORMAL])
+		: -1;
+	GadgetComboBoxSetSelectedPos(combo, SLOT_OPEN);
+}
+
 void GenOnlineDisplaySlotList(void)
 {
 
@@ -1997,6 +2013,19 @@ void GenOnlineDisplaySlotList(void)
         return;
 
     DEBUG_ASSERTCRASH(!game->getConstSlot(0)->isOpen(), ("Open host!"));
+
+    if (pLobbyInterface->IsHost())
+    {
+        for (Int i = 0; i < MAX_SLOTS; ++i)
+        {
+            const GenOnlineGameSlot *slot = game->getGameSpySlot(i);
+            if (comboBoxPlayer[i] == nullptr || i == game->getLocalSlotNum())
+                continue;
+            const Bool showNote = slot != nullptr && slot->isHuman() && slot->m_userID > 0;
+            if (showNote != (stagingNoteChoice[i] >= 0))
+                populateStagingSlotChoices(i, showNote);
+        }
+    }
 
     UpdateSlotList(game, comboBoxPlayer, comboBoxColor,
         comboBoxPlayerTemplate, comboBoxTeam, buttonAccept, buttonStart, buttonMapStartPosition);
@@ -2252,12 +2281,7 @@ void GenOnlineInitGameGadgets()
 
 		if (theGameInfo->getLocalSlotNum() != i)
 		{
-			GadgetComboBoxAddEntry(comboBoxPlayer[i], TheGameText->fetch("GUI:Open"), GameSpyColor[GSCOLOR_PLAYER_NORMAL]);
-			GadgetComboBoxAddEntry(comboBoxPlayer[i], TheGameText->fetch("GUI:Closed"), GameSpyColor[GSCOLOR_PLAYER_NORMAL]);
-			GadgetComboBoxAddEntry(comboBoxPlayer[i], TheGameText->fetch("GUI:EasyAI"), GameSpyColor[GSCOLOR_PLAYER_NORMAL]);
-			GadgetComboBoxAddEntry(comboBoxPlayer[i], TheGameText->fetch("GUI:MediumAI"), GameSpyColor[GSCOLOR_PLAYER_NORMAL]);
-			GadgetComboBoxAddEntry(comboBoxPlayer[i], TheGameText->fetch("GUI:HardAI"), GameSpyColor[GSCOLOR_PLAYER_NORMAL]);
-			GadgetComboBoxSetSelectedPos(comboBoxPlayer[i], 0);
+			populateStagingSlotChoices(i, FALSE);
 		}
 		else
 		{
@@ -3686,6 +3710,16 @@ WindowMsgHandledType GenOnlineGameSetupMenuSystem( GameWindow *window, UnsignedI
 						// Get
 						Int pos = -1;
 						GadgetComboBoxGetSelectedPos(comboBoxPlayer[i], &pos);
+						if (pos >= 0 && pos == stagingNoteChoice[i])
+						{
+							GenOnlineGameSlot *slot = myGame->getGameSpySlot(i);
+							if (slot != nullptr && slot->isHuman() && slot->m_userID > 0)
+							{
+								GadgetComboBoxSetText(comboBoxPlayer[i], slot->getName());
+								GenOnlineOpenPlayerNote(slot->m_userID, slot->getName());
+							}
+							break;
+						}
 						if (pos != SLOT_PLAYER && pos >= 0)
 						{
 							if (myGame->getSlot(i)->getState() == SLOT_PLAYER)

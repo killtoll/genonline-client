@@ -2372,6 +2372,7 @@ WindowMsgHandledType GenOnlineLobbyMenuSystem( GameWindow *window, UnsignedInt m
 
 								GameSpyRCMenuData* rcData = NEW GameSpyRCMenuData;
 								rcData->m_id = profileID;
+								rcData->m_onlineAccountID = roomMember->user_id;
 								rcData->m_nick = aName;
 								rcData->m_itemType = (isBuddy) ? ITEM_BUDDY : ITEM_NONBUDDY;
 								rcMenu->winSetUserData((void*)rcData);

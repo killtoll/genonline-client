@@ -16,6 +16,7 @@
 void GenOnlineOpenSanctionDialog(GenOnlineRealtime::SanctionType type, int64_t userID, const UnicodeString &name,
 	std::optional<GenOnlineRealtime::SanctionContext> context, std::function<void(const std::wstring &)> notify);
 void GenOnlineCloseSanctionDialog();
+void GenOnlineOpenPlayerNote(int64_t userID, const UnicodeString &name);
 
 // The staff actions the local player may take on the user.
 GenOnlineRealtime::StaffMenu GenOnlineStaffMenuFor(int64_t userID);

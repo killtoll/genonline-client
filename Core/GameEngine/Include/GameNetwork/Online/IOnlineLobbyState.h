@@ -55,6 +55,10 @@ public:
 	AsciiString m_nick;
 	GPProfile m_id;
 	RCItemType m_itemType;
+#if defined(GENONLINE)
+	// GenOnline @feature arcticdolphin 02/12/2026 retains the full account ID for local player notes
+	long long m_onlineAccountID = 0;
+#endif
 };
 
 class BuddyInfo

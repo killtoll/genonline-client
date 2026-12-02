@@ -330,6 +330,7 @@ static NameKeyType buttonAddID = NAMEKEY_INVALID;
 static NameKeyType buttonDeleteID = NAMEKEY_INVALID;
 static NameKeyType buttonPlayID = NAMEKEY_INVALID;
 static NameKeyType buttonIgnoreID = NAMEKEY_INVALID;
+static NameKeyType buttonNoteID = NAMEKEY_INVALID;
 static NameKeyType buttonStatsID = NAMEKEY_INVALID;
 // Window Pointers ------------------------------------------------------------------------
 //static GameWindow *rCparent = nullptr;
@@ -362,6 +363,8 @@ void GenOnlineBuddyOverlayRCMenuInit( WindowLayout *layout, void *userData )
 	buttonIgnoreID =  TheNameKeyGenerator->nameToKey( controlName );
 	controlName.format("%s:ButtonStats",rcWindowFile(layout).str());
 	buttonStatsID =  TheNameKeyGenerator->nameToKey( controlName );
+	controlName.format("%s:ButtonNote",rcWindowFile(layout).str());
+	buttonNoteID = TheNameKeyGenerator->nameToKey(controlName);
 }
 static void closeRightClickMenu(GameWindow *win)
 {
@@ -388,6 +391,7 @@ static NameKeyType buttonReportMessageID = NAMEKEY_INVALID;
 static NameKeyType buttonDeleteMessageID = NAMEKEY_INVALID;
 static NameKeyType buttonProfileMessageID = NAMEKEY_INVALID;
 static NameKeyType buttonFriendMessageID = NAMEKEY_INVALID;
+static NameKeyType buttonNoteMessageID = NAMEKEY_INVALID;
 static NameKeyType buttonBlockMessageID = NAMEKEY_INVALID;
 
 static void ReportChatMessage(const std::string& messageID)
@@ -443,6 +447,7 @@ void GenOnlineMessageRCMenuInit( WindowLayout *layout, void *userData )
 	buttonProfileMessageID = TheNameKeyGenerator->nameToKey("RCMessageMenu.wnd:ButtonProfile");
 	buttonFriendMessageID = TheNameKeyGenerator->nameToKey("RCMessageMenu.wnd:ButtonFriend");
 	buttonBlockMessageID = TheNameKeyGenerator->nameToKey("RCMessageMenu.wnd:ButtonBlock");
+	buttonNoteMessageID = TheNameKeyGenerator->nameToKey("RCMessageMenu.wnd:ButtonNote");
 }
 
 void GenOnlineOpenMessageMenu( GameWindow *listbox, Int row, Int mouseX, Int mouseY, const char *messageID, int64_t authorID, const char *authorName )
@@ -486,6 +491,7 @@ void GenOnlineOpenMessageMenu( GameWindow *listbox, Int row, Int mouseX, Int mou
 	{
 		{ buttonProfileMessageID, authorEntries },
 		{ buttonFriendMessageID, authorEntries },
+		{ buttonNoteMessageID, authorEntries },
 		{ buttonBlockMessageID, authorEntries },
 		{ buttonReportMessageID, menu.report },
 		{ buttonDeleteMessageID, menu.remove },
@@ -503,6 +509,9 @@ void GenOnlineOpenMessageMenu( GameWindow *listbox, Int row, Int mouseX, Int mou
 		GadgetButtonSetText(buttonBlock, UnicodeString(pSocial->IsUserIgnored(authorID) ? L"Unblock" : L"Block"));
 	if (buttonReport != nullptr)
 		GadgetButtonSetText(buttonReport, TheGameText->FETCH_OR_SUBSTITUTE("GUI:GOReportMessage", L"Report"));
+	GameWindow *buttonNote = TheWindowManager->winGetWindowFromId(menuWindow, buttonNoteMessageID);
+	if (buttonNote != nullptr)
+		GadgetButtonSetText(buttonNote, UnicodeString(L"Note"));
 	GenOnlineShowStaffMenuButtons(menuWindow, "RCMessageMenu.wnd", authorEntries ? authorID : 0);
 
 	// The shown entries stack from the first row in layout order, and the menu shrinks by the rows left over.
@@ -612,6 +621,11 @@ WindowMsgHandledType GenOnlineMessageRCMenuSystem( GameWindow *window, UnsignedI
 						GenOnlineRequestBuddyAdd((Int)authorID, authorName);
 					break;
 				}
+				if (controlID == buttonNoteMessageID)
+				{
+					GenOnlineOpenPlayerNote(authorID, UnicodeString(from_utf8(authorName.str()).c_str()));
+					break;
+				}
 				if (controlID == buttonBlockMessageID)
 				{
 					if (pSocial->IsUserIgnored(authorID))
@@ -716,6 +730,7 @@ WindowMsgHandledType GenOnlineBuddyOverlayRCMenuSystem( GameWindow *window, Unsi
 					break;
 				DEBUG_ASSERTCRASH(rcData, ("WOLBuddyOverlayRCMenuSystem GBM_SELECTED:: we're attempting to read the GameSpyRCMenuData from the window, but the data's not there"));
 				GPProfile profileID = rcData->m_id;
+				const int64_t accountID = rcData->m_onlineAccountID;
 				AsciiString nick = rcData->m_nick;
 
 				Bool isBuddy = false, isRequest = false;
@@ -805,6 +820,12 @@ WindowMsgHandledType GenOnlineBuddyOverlayRCMenuSystem( GameWindow *window, Unsi
 					GenOnlineSetLookAtPlayer(profileID, UnicodeString(from_utf8(nick.str()).c_str()));
 					GameSpyOpenOverlay(GSOVERLAY_PLAYERINFO);
 				}
+				else if (controlID == buttonNoteID && accountID > 0)
+				{
+					closeRightClickMenu(window);
+					GenOnlineOpenPlayerNote(accountID, UnicodeString(from_utf8(nick.str()).c_str()));
+					break;
+				}
 				else if (const std::optional<GenOnlineRealtime::SanctionType> staffAction = GenOnlineStaffMenuButtonType(control))
 				{
 					GenOnlineOpenPlaceSanctionDialog(*staffAction, profileID, UnicodeString(from_utf8(nick.str()).c_str()));
@@ -835,6 +856,7 @@ static void GenOnlinePlayerMenuSetText( WindowLayout *layout, const char *button
 void GenOnlineSetPlayerMenuText( WindowLayout *layout, AsciiString nick, GPProfile id)
 {
 	GenOnlineShowStaffMenuButtons(layout->getFirstWindow(), rcWindowFile(layout), id);
+	GenOnlinePlayerMenuSetText(layout, "ButtonNote", UnicodeString(L"Note"));
 	GenOnlineSocialInterface* pSocialInterface = GenOnlineServicesManager::GetInterface<GenOnlineSocialInterface>();
 	if (pSocialInterface == nullptr)
 	{
@@ -882,6 +904,7 @@ void GenOnlineOpenPlayerMenu(int64_t userID, const UnicodeString& name, Int mous
 
 	GameSpyRCMenuData *rcData = NEW GameSpyRCMenuData;
 	rcData->m_id = (GPProfile)userID;
+	rcData->m_onlineAccountID = userID;
 	rcData->m_nick = AsciiString(to_utf8(name.str()).c_str());
 	rcData->m_itemType = isBuddy ? ITEM_BUDDY : isRequest ? ITEM_REQUEST : ITEM_NONBUDDY;
 	GenOnlineSetPlayerMenuText(rcLayout, rcData->m_nick, rcData->m_id);
