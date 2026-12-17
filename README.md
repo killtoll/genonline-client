@@ -19,7 +19,7 @@ Eight changes for the Generals Online client. Each title opens a short example y
 
 Quick Match went from **7 to 12 successful starts in 12 local rounds** with the same five interruptions. One group boarding test is still open. The [test notes](KT/TESTING.md) cover both results and the limits of the other checks.
 
-This branch brings the eight changes together for review. They were tested in smaller groups. A full game build with all eight together still needs testing.
+All ten changed C++ files compiled individually with the eight fixes in place. The gameplay checks were run in smaller groups. A full build and playthrough with all eight still need testing.
 
 ## About this branch
 

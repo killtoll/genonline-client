@@ -4,6 +4,14 @@
 
 These checks were run on 17 December 2026. Each section names the build used. The eight individual diffs also apply together to [2026.12.5 RC2](https://github.com/killtoll/genonline-client/tree/21d106202e349137c1db3522160d7499300471ac) and reproduce the same 15 source files as the combined patch set.
 
+## Checks on the published source
+
+The [combined source](https://github.com/killtoll/genonline-client/commit/e4338dfe29d5d9f6e5205709e4036f4e92ae1188) matched the files published on GitHub. All ten changed C++ files compiled individually with MSVC 14.44 using the Zero Hour Win32 Release flags and local dependency headers. The compiler reported warnings about signed comparisons, type declarations and arithmetic with enum values. This check stopped at object files. Linking the full game and playing a match with all eight fixes are still open.
+
+The Quick Match and Guard test programs were rebuilt from that source, with RC2 as the comparison build. All 37 Quick Match checks and 184 Guard checks passed. The original Guard case still reproduced in both selection orders.
+
+The mapper tests ran again using the original test executables after their hashes were checked. Both games passed 20 of 20. The archived stealth and paired Quick Match results below were checked again against their recorded data.
+
 ## Stealth, sight and vehicle capture
 
 A local x64 build based on RC2 ran scripted encounters with and without the changes. Each check below is an assertion, so one encounter can account for several checks.
