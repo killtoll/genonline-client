@@ -413,8 +413,12 @@ private:
 		int64_t nextAnnounceMs = 0;
 		int64_t nextStatusMs = 0;
 		std::vector<uint8_t> lastStatus;
+		bool retryAnnouncement = false;
 	};
 	std::map<int64_t, KeySync> m_keySync;	///< Per peer, when the key and the held keys were last sent.
+	int64_t m_quickMatchKeyDeadlineMs = 0;
+	int64_t m_quickMatchKeyLobbyID = -1;
+	uint64_t m_quickMatchKeyGeneration = 0;
 
 	struct StartRunAheadReport
 	{
