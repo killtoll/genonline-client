@@ -147,7 +147,8 @@ LinearOffsetTextureMapperClass::LinearOffsetTextureMapperClass(const LinearOffse
 
 void LinearOffsetTextureMapperClass::Reset()
 {
-	Set_Current_UV_Offset(Vector2(0.0f, 0.0f));
+	// GenOnline @bugfix arcticdolphin 17/12/2026 The starting offset also applies to stationary textures.
+	Set_Current_UV_Offset(StartingUVOffset);
 	LastUsedSyncTime = WW3D::Get_Sync_Time();
 }
 
