@@ -1,0 +1,35 @@
+{
+  "results": {
+    "EMP": {
+      "failed": 0,
+      "passed": 61
+    },
+    "Crew": {
+      "failed": 0,
+      "passed": 64
+    },
+    "Board": {
+      "completed_capture_outcomes": {
+        "boardBase01": 7,
+        "boardFinal": 8,
+        "groupFinal": 8,
+        "guardFinal": 8,
+        "workerFinal": 8
+      },
+      "failed": 1,
+      "passed": 57
+    },
+    "Additional": {
+      "passed": 77,
+      "failed": 0
+    },
+    "Total": {
+      "passed": 259,
+      "failed": 1
+    }
+  },
+  "extendedSHA256": "5611bf5982b8c9adf4588309c3e3dff55a8c87d70235d73efcfc45c2b5f6e083",
+  "probeSHA256": "383b3ac961eb57f833284fc6a7a45a171f320c16a5836267f211a2eeafcab51b",
+  "releaseSHA256": "4a0298727e8c59b781c2496a357120d1410a7e9e0ef735c3b54a528495cac03f",
+  "baselineSHA256": "548f6fac7080054aaf39130a868fb02a566b1811292f6eee02a9463bbf245956"
+}

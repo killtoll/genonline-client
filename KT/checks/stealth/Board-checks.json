@@ -1,0 +1,306 @@
+{
+  "checks": [
+    {
+      "detail": "[('436', 'moveFallback'), ('436', 'add')]",
+      "name": "original arrival falls through to a seat",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "original slope passenger on wrong team",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "unchanged final boarding outcome for bunker",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "unchanged final boarding outcome for bus",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "unchanged final boarding outcome for friendly",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "unchanged final boarding outcome for group",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "unchanged final boarding outcome for groupBus",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "unchanged final boarding outcome for hostile",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "unchanged final boarding outcome for humvee",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "unchanged final boarding outcome for ineligible",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "unchanged final boarding outcome for mixed",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "unchanged final boarding outcome for ranger",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "unchanged final boarding outcome for redguard",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "unchanged final boarding outcome for tank",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "unchanged final boarding outcome for worker",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "unchanged final boarding outcome for workerBus",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference trace covers fixture lanes",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference single/group capture baseline workerBus",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference single/group capture baseline ranger",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference single/group capture baseline bus",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference single/group capture baseline humvee",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference single/group capture baseline tank",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference single/group capture baseline worker",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference single/group capture baseline redguard",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference failing slope case remains uncrewed",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference hostile occupied vehicle is untouched",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference ineligible vehicle is untouched",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed trace covers fixture lanes",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed infantry captures vehicle once: workerBus",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed infantry captures vehicle once: ranger",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed infantry captures vehicle once: bus",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed infantry captures vehicle once: slope",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed infantry captures vehicle once: humvee",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed infantry captures vehicle once: tank",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed infantry captures vehicle once: worker",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed infantry captures vehicle once: redguard",
+      "ok": true
+    },
+    {
+      "detail": "15 contact callbacks",
+      "name": "captured vehicles reached real physics contact path",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "contact instrumentation has vehicle and infantry identities",
+      "ok": true
+    },
+    {
+      "detail": "[('436', 'moveFallback'), ('436', 'capture')]",
+      "name": "slope move completion captures without a collision or cargo",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "group one pilot, one ownership change",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "groupBus one pilot, one ownership change",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "mixed one pilot, one ownership change",
+      "ok": true
+    },
+    {
+      "detail": "changes=1 entered=2 capacity=2",
+      "name": "five-unit group capture respects outpost capacity",
+      "ok": true
+    },
+    {
+      "detail": "changes=1 entered=3 capacity=8",
+      "name": "four-unit group capture respects bus capacity",
+      "ok": true
+    },
+    {
+      "detail": "changes=1 wrongTeam=0 inside/capacity=3/5",
+      "name": "group capture assigns one team and respects capacity",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "normal occupied boarding preserves owner: friendly",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "normal boarding stays within capacity: friendly",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "normal occupied boarding preserves owner: bunker",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "normal boarding stays within capacity: bunker",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "hostile occupied vehicle remains enemy-owned",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "ineligible target remains neutral and unmanned",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "worker slope variant captures",
+      "ok": true
+    },
+    {
+      "detail": "1 contact callbacks",
+      "name": "worker slope variant uses the shared driver path once",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "guard slope variant captures",
+      "ok": true
+    },
+    {
+      "detail": "1 contact callbacks",
+      "name": "guard slope variant uses the shared driver path once",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "group slope variant captures",
+      "ok": true
+    },
+    {
+      "detail": "1 contact callbacks",
+      "name": "group slope variant uses the shared driver path once",
+      "ok": true
+    },
+    {
+      "detail": "entered=0 capacity=2",
+      "name": "extra expectation that five Rangers fill both seats on the slope by frame 840",
+      "ok": false
+    }
+  ],
+  "ok": false,
+  "summary": {
+    "completed_capture_outcomes": {
+      "boardBase01": 7,
+      "boardFinal": 8,
+      "groupFinal": 8,
+      "guardFinal": 8,
+      "workerFinal": 8
+    },
+    "failed": 1,
+    "passed": 57
+  }
+}

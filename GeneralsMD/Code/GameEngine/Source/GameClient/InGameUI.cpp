@@ -92,6 +92,9 @@
 #include "GameClient/GlobalLanguage.h"
 
 #include "GameLogic/AIGuard.h"
+#if defined(GENONLINE)
+#include "GameLogic/PilotGuard.h"
+#endif
 #include "GameLogic/Weapon.h"
 #include "GameLogic/Object.h"
 #include "GameLogic/GameLogic.h"
@@ -1549,6 +1552,22 @@ void InGameUI::setRadiusCursor(RadiusCursorType cursorType, const SpecialPowerTe
 			radius = w ? w->getContinueAttackRange() : 0.0f;
 			break;
 		case RADIUSCURSOR_GUARD_AREA:
+#if defined(GENONLINE)
+			// GenOnline @bugfix arcticdolphin 17/12/2026 The Guard cursor uses the range of a unit receiving the order.
+			if (m_pendingGUICommand && PilotGuard::isPilot(obj))
+			{
+				for (Drawable *draw : m_selectedDrawables)
+				{
+					Object *unit = draw ? draw->getObject() : nullptr;
+					if (unit && unit->isLocallyControlled() && !PilotGuard::isPilot(unit) && !unit->isDisabled() &&
+						!unit->isKindOf(KINDOF_IGNORED_IN_GUI) && !unit->getStatusBits().test(OBJECT_STATUS_SOLD))
+					{
+						obj = unit;
+						break;
+					}
+				}
+			}
+#endif
 			radius = AIGuardMachine::getStdGuardRange(obj);
 			break;
 		case RADIUSCURSOR_FRIENDLY_SPECIALPOWER:

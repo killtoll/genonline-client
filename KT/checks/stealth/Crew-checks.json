@@ -1,0 +1,329 @@
+{
+  "checks": [
+    {
+      "detail": "baseline=60, contacts=60, fixed=60",
+      "name": "trace rates agree",
+      "ok": true
+    },
+    {
+      "detail": "baseline=3, contacts=3, fixed=3",
+      "name": "scenario starts at frame 3",
+      "ok": true
+    },
+    {
+      "detail": "missing []",
+      "name": "baseline contains required lanes",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "baseline detector reveals legal Kell target",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "baseline snipe Kell shot is legal and fires",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "baseline attack Kell shot is legal and fires",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "baseline neutron target starts concealed",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "baseline hidden neutron hit kills occupants",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "baseline moving case starts cloaked",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "baseline moving cloaked vehicle triggers mine",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "baseline empty outpost accepts legal snipe",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "baseline no global sensor detection",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "baseline ordinary attack does not target forced case globally",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "baseline EMP overlap is hidden while disabled",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "baseline working Outpost actually detected hidden prey before neutron hit",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "baseline synthetic pilot kill is distinct from a legal shot",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "baseline driverless cloak after shell",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "baseline driverless cloak after moving",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "baseline driverless cloak after overlap",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "baseline driverless cloak after forced",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "baseline ordinary neutral tank targeting",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "baseline both sides may enter snipe",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "baseline both sides may enter attack",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "baseline both sides may enter empty",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "baseline local crew recovers sniped outpost",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "baseline enemy crew recovers attack outpost",
+      "ok": true
+    },
+    {
+      "detail": "missing []",
+      "name": "fixed contains required lanes",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed detector reveals legal Kell target",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed snipe Kell shot is legal and fires",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed attack Kell shot is legal and fires",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed capture clears stale stealth",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed neutron target starts concealed",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed hidden neutron hit kills occupants",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed moving case starts cloaked",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed moving cloaked vehicle triggers mine",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed empty outpost accepts legal snipe",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed no global sensor detection",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed ordinary attack does not target forced case globally",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed neutral outpost is force-attack eligible, not normally attackable",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed EMP overlap preserves disable without global detection",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed EMP expiry and crew recovery",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed working Outpost actually detected hidden prey before neutron hit",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed synthetic pilot kill is distinct from a legal shot",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed driverless cloak after shell",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed driverless cloak after moving",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed driverless cloak after overlap",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed driverless cloak after forced",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed ordinary neutral tank targeting",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed both teams can enter shell in sight",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed recapture restores intrinsic cloak on shell",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed both teams can enter overlap in sight",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed recapture restores intrinsic cloak on overlap",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed both teams can enter empty in sight",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed recapture restores intrinsic cloak on empty",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed both teams can enter snipe in sight",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed recapture restores intrinsic cloak on snipe",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed both sides may enter snipe",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed both sides may enter attack",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed both sides may enter empty",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed local crew recovers sniped outpost",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed enemy crew recovers attack outpost",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed empty outpost recovered by crew",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "contacts reference records detector reveal",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "contacts reference records legal Kell capture",
+      "ok": true
+    }
+  ],
+  "ok": true,
+  "summary": {
+    "failed": 0,
+    "passed": 64
+  }
+}

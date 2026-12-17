@@ -57,6 +57,7 @@
 #include "GameLogic/ObjectIter.h"
 #if defined(GENONLINE)
 #include "Common/LocalApiLive.h"
+#include "GameLogic/PilotGuard.h"
 #endif
 
 
@@ -2574,6 +2575,45 @@ void AIGroup::groupGoProne( const DamageInfo *damageInfo, CommandSourceType cmdS
 	}
 }
 
+#if defined(GENONLINE)
+// GenOnline @bugfix arcticdolphin 17/12/2026 A player Guard order must leave accompanying pilots on their current orders.
+static bool isMixedPilotGuard(const std::list<Object *> &members, CommandSourceType source)
+{
+	if (source != CMD_FROM_PLAYER || members.size() < 2)
+		return false;
+	const bool firstPilot = PilotGuard::isPilot(members.front());
+	for (const Object *unit : members)
+		if (PilotGuard::isPilot(unit) != firstPilot)
+			return true;
+	return false;
+}
+
+static bool canReceiveMixedGuard(const Object *unit, GuardMode mode)
+{
+	if (PilotGuard::isPilot(unit) || unit->isDisabled() || unit->isEffectivelyDead() ||
+		unit->isKindOf(KINDOF_IGNORED_IN_GUI) || unit->getStatusBits().test(OBJECT_STATUS_SOLD) ||
+		unit->testScriptStatusBit(OBJECT_STATUS_SCRIPT_DISABLED) || unit->testScriptStatusBit(OBJECT_STATUS_SCRIPT_UNPOWERED) ||
+		unit->hasSingleUseCommandBeenUsed())
+		return false;
+
+	const CommandSet *set = TheControlBar ? TheControlBar->findCommandSet(unit->getCommandSetString()) : nullptr;
+	if (!set)
+		return false;
+	for (Int i = 0; i < MAX_COMMANDS_PER_SET; ++i)
+	{
+		const CommandButton *button = set->getCommandButton(i);
+		if (!button || !BitIsSet(button->getOptions(), OK_FOR_MULTI_SELECT))
+			continue;
+		const GUICommandType type = button->getCommandType();
+		if ((mode == GUARDMODE_NORMAL && type == GUI_COMMAND_GUARD) ||
+			(mode == GUARDMODE_GUARD_WITHOUT_PURSUIT && type == GUI_COMMAND_GUARD_WITHOUT_PURSUIT) ||
+			(mode == GUARDMODE_GUARD_FLYING_UNITS_ONLY && type == GUI_COMMAND_GUARD_FLYING_UNITS_ONLY))
+			return true;
+	}
+	return false;
+}
+#endif
+
 /**
  * Guard the given spot
  */
@@ -2583,9 +2623,16 @@ void AIGroup::groupGuardPosition( const Coord3D *pos, GuardMode guardMode, Comma
 		return;
 	}
 
+#if defined(GENONLINE)
+	const bool mixed = isMixedPilotGuard(m_memberList, cmdSource);
+#endif
 	std::list<Object *>::iterator i;
 	for( i = m_memberList.begin(); i != m_memberList.end(); ++i )
 	{
+#if defined(GENONLINE)
+		if (mixed && !canReceiveMixedGuard(*i, guardMode))
+			continue;
+#endif
 		AIUpdateInterface *ai = (*i)->getAIUpdateInterface();
 		if (ai)
 		{
@@ -2603,9 +2650,16 @@ void AIGroup::groupGuardObject( Object *objToGuard, GuardMode guardMode, Command
 		return;
 	}
 
+#if defined(GENONLINE)
+	const bool mixed = isMixedPilotGuard(m_memberList, cmdSource);
+#endif
 	std::list<Object *>::iterator i;
 	for( i = m_memberList.begin(); i != m_memberList.end(); ++i )
 	{
+#if defined(GENONLINE)
+		if (mixed && !canReceiveMixedGuard(*i, guardMode))
+			continue;
+#endif
 		AIUpdateInterface *ai = (*i)->getAIUpdateInterface();
 		if (ai)
 		{

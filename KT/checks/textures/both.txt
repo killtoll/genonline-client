@@ -1,0 +1,12 @@
+g both -- exit 0, 20 tests, 0 failed, 0 skipped
+  LinearMapper3622 -- 4 tests, 0 failed
+  GridMapper3626 -- 6 tests, 0 failed
+  TextureAtlas -- 4 tests, 0 failed
+  HLodDefClass -- 3 tests, 0 failed
+  SoundRenderObjDefClass -- 3 tests, 0 failed
+z both -- exit 0, 20 tests, 0 failed, 0 skipped
+  LinearMapper3622 -- 4 tests, 0 failed
+  GridMapper3626 -- 6 tests, 0 failed
+  TextureAtlas -- 4 tests, 0 failed
+  HLodDefClass -- 3 tests, 0 failed
+  SoundRenderObjDefClass -- 3 tests, 0 failed

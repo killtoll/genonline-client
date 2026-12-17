@@ -1,0 +1,66 @@
+{
+  "rounds": 36,
+  "matched_runs": {
+    "original": 7,
+    "patched": 12,
+    "per_build": 12
+  },
+  "scheduled_interruptions": [
+    2,
+    5,
+    7,
+    10,
+    12
+  ],
+  "original_lockouts": 5,
+  "patched_lockouts": 0,
+  "comparison_columns": [
+    "round",
+    "waiting_role",
+    "old_expiry_ms",
+    "patched_key_bind_ms",
+    "patched_both_synced_ms"
+  ],
+  "comparison": [
+    [
+      2,
+      2,
+      5000,
+      6,
+      27
+    ],
+    [
+      5,
+      1,
+      5002,
+      4,
+      23
+    ],
+    [
+      7,
+      2,
+      5000,
+      5,
+      24
+    ],
+    [
+      10,
+      1,
+      5002,
+      6,
+      26
+    ],
+    [
+      12,
+      2,
+      5002,
+      5,
+      21
+    ]
+  ],
+  "lost_final_announcement_recovery_ms": 1006,
+  "verified_paired_startup_rounds": 27,
+  "process_count": 8,
+  "module_snapshots": 1999,
+  "eos_modules": 0
+}

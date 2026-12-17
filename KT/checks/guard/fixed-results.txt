@@ -1,0 +1,8 @@
+Pilot + Humvee  Attack Move visible, Stop visible, Guard visible
+Humvee + Pilot  Attack Move visible, Stop visible, Guard visible
+Forced player Guard messages received by pilot: 0
+PASS Humvee, Ranger, Crusader, ambulance, Missile Defender, Raptor and two pilots in three orders
+PASS exact Guard mode and slot matching, synthetic no pursuit and unsupported selections
+PASS ownership and availability, disabled/hidden/sold units, eligibility lost after targeting
+PASS repeated selection, foreign ownership filtering, script and AI regression checks
+PASS patched, 184 checks

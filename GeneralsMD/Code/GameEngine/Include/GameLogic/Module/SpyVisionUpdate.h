@@ -34,6 +34,9 @@
 // INCLUDES ///////////////////////////////////////////////////////////////////////////////////////
 #include "GameLogic/Module/UpdateModule.h"
 #include "GameLogic/Module/UpgradeModule.h"
+#if !RETAIL_COMPATIBLE_CRC && !RETAIL_COMPATIBLE_XFER_SAVE
+#include <vector>
+#endif
 
 class Player;
 
@@ -142,4 +145,8 @@ private:
 	UnsignedInt m_disabledUntilFrame; //sabotaged, emp'd, etc.
 	Bool m_currentlyActive;
 	Bool m_resetTimersNextUpdate;
+#if !RETAIL_COMPATIBLE_CRC && !RETAIL_COMPATIBLE_XFER_SAVE
+	std::vector<ObjectID> m_spiedObjectIDs;
+	Bool m_legacySpyGrant;
+#endif
 };

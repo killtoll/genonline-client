@@ -1,110 +1,28 @@
-[![GitHub Release](https://img.shields.io/github/v/release/TheSuperHackers/GeneralsGameCode?include_prereleases&sort=date&display_name=tag&style=flat&label=Release)](https://github.com/TheSuperHackers/GeneralsGameCode/releases)
-![GitHub milestone details](https://img.shields.io/github/milestones/progress-percent/TheSuperHackers/GeneralsGameCode/3)
-![GitHub milestone details](https://img.shields.io/github/milestones/progress-percent/TheSuperHackers/GeneralsGameCode/1)
-![GitHub milestone details](https://img.shields.io/github/milestones/progress-percent/TheSuperHackers/GeneralsGameCode/4)
-![GitHub milestone details](https://img.shields.io/github/milestones/progress-percent/TheSuperHackers/GeneralsGameCode/5)
-![GitHub milestone details](https://img.shields.io/github/milestones/progress-percent/TheSuperHackers/GeneralsGameCode/6)
+# KT | Game fixes
 
-[![GitHub issues by-label](https://img.shields.io/github/issues/TheSuperHackers/GeneralsGameCode/bug?style=flat&label=Bug%20Issues&labelColor=%23c4c4c4&color=%23424242)](https://github.com/TheSuperHackers/GeneralsGameCode/issues?q=label%3ABug)
-[![GitHub issues by-label](https://img.shields.io/github/issues/TheSuperHackers/GeneralsGameCode/enhancement?style=flat&label=Enhancement%20Issues&labelColor=%23c4c4c4&color=%23424242)](https://github.com/TheSuperHackers/GeneralsGameCode/issues?q=label%3AEnhancement)
-[![GitHub issues by-label](https://img.shields.io/github/issues/TheSuperHackers/GeneralsGameCode/major?style=flat&label=Major%20Issues&labelColor=%23c4c4c4&color=%23424242)](https://github.com/TheSuperHackers/GeneralsGameCode/issues?q=label%3AMajor)
-[![GitHub issues by-label](https://img.shields.io/github/issues/TheSuperHackers/GeneralsGameCode/critical?style=flat&label=Critical%20Issues&labelColor=%23c4c4c4&color=%23424242)](https://github.com/TheSuperHackers/GeneralsGameCode/issues?q=label%3ACritical)
-[![GitHub issues by-label](https://img.shields.io/github/issues/TheSuperHackers/GeneralsGameCode/blocker?style=flat&label=Blocker%20Issues&labelColor=%23c4c4c4&color=%23424242)](https://github.com/TheSuperHackers/GeneralsGameCode/issues?q=label%3ABlocker)
+Eight changes for the Generals Online client. Each title opens a short example you can try. The diff beside it shows just that fix.
 
-# Welcome to the Generals Game Code Project
+[Bug reports and fixes](KT/BUGS-AND-ISSUES.md) · [Test results](KT/TESTING.md) · [Separate Ultra HD client](https://github.com/killtoll/genonline-client/tree/kt/client-64bit-120hz-8k)
 
-GeneralsGameCode is a community-driven project aimed at fixing and improving the classic RTS game, *Command &
-Conquer: Generals* and its expansion *Zero Hour*. This repository contains the source code for both games, with a
-primary focus on *Zero Hour*.
+| Report | What went wrong | What changes | Code |
+| --- | --- | --- | --- |
+| 47 | [Detecting a cloaked unit during EMP](KT/BUGS-AND-ISSUES.md#case-1) | A working scanner can reveal a disabled target. | [Diff](https://github.com/killtoll/genonline-client/commit/eb03ece7ed37aea8fca31baafd6c106e263f5d05) |
+| 1994 | [Cloaked vehicles with no driver](KT/BUGS-AND-ISSUES.md#case-2) | An abandoned vehicle becomes visible within normal sight range. | [Diff](https://github.com/killtoll/genonline-client/commit/420bd4b7680692b2b806969e1874dcc516906052) |
+| 461 | [Shared sight after a vehicle changes hands](KT/BUGS-AND-ISSUES.md#case-3) | USA Intelligence releases its view when the effect expires. | [Diff](https://github.com/killtoll/genonline-client/commit/5dadfa2b22014f4020a00220873b07c6d3c67372) |
+| 2446 | [A Ranger boarding an empty vehicle](KT/BUGS-AND-ISSUES.md#case-4) | The first eligible soldier takes control instead of riding as a passenger. | [Diff](https://github.com/killtoll/genonline-client/commit/fff82f5a45281fc03895e1c4d880de1d6156f15a) |
+| 3622 | [Texture position after a reset](KT/BUGS-AND-ISSUES.md#case-5) | A stationary texture returns to the offset set by the artist. | [Diff](https://github.com/killtoll/genonline-client/commit/b4e4534c96fdbfcc042ecd8293cb25ab5c93b7df) |
+| 3626 | [Playing an animation backwards](KT/BUGS-AND-ISSUES.md#case-6) | A reverse animation loops to its last frame without skipping. | [Diff](https://github.com/killtoll/genonline-client/commit/976a30800c8408bea3db7cc61f8bec36d715a5e0) |
+| 13 | [Guard with a pilot in the group](KT/BUGS-AND-ISSUES.md#case-7) | A Humvee can guard while the pilot keeps moving. | [Diff](https://github.com/killtoll/genonline-client/commit/c7c9bf806986905de8a617d20166e7a0a0aa7760) |
+| Quick Match | [Quick Match stuck after pressing OK](KT/BUGS-AND-ISSUES.md#case-8) | A late key gets another chance to arrive. A failed start returns control to the player. | [Diff](https://github.com/killtoll/genonline-client/commit/0260e9436b145102730a381114ed77bd5064c054) |
 
-Additionally, there is a complementary project repository for fixing and improving game data and assets such as
-INI scripts, GUI, AI, maps, models, textures, audio, localization. You can find it
-[here](https://github.com/TheSuperHackers/GeneralsGamePatch/) and contribute to it as well.
+## What has been checked
 
-## Project Overview
+Quick Match went from **7 to 12 successful starts in 12 local rounds** with the same five interruptions. One group boarding test is still open. The [test notes](KT/TESTING.md) cover both results and the limits of the other checks.
 
-The game was originally developed using Visual Studio 6 and C++98. We've updated the code to be compatible with Visual
-Studio 2022 and C++20.
+This branch brings the eight changes together for review. They were tested in smaller groups. A full game build with all eight together still needs testing.
 
-The initial goal of this project is to fix critical bugs and implement improvements while maintaining compatibility with
-the original *Generals* version 1.08 and *Zero Hour* version 1.04. Once we can break retail compatibility, more fixes
-and features will be possible to implement.
+## About this branch
 
-## Current Focus and Future Plans
+Maintained by [killtoll](https://github.com/killtoll). This is a modified build of the [Generals Online source at 2026.12.5 RC2](https://github.com/killtoll/genonline-client/tree/21d106202e349137c1db3522160d7499300471ac). The numbers in the table identify the original bug reports. Quick Match came from a separate player report.
 
-Here's an overview of our current focus and future plans
-
-- **Modernizing the Codebase**: Transitioning to modern C++ standards and refactoring old code.
-- **Critical Bug Fixes**: Fixing game-breaking issues (e.g., fullscreen crash).
-- **Minor Bug Fixes**: Addressing minor bugs (e.g., UI issues, graphical glitches).
-- **Cross-Platform Support**: Adding support for more platforms (e.g., Linux, macOS).
-- **Engine Improvements**: Enhancing the game engine to improve performance and stability.
-- **Client-Side Features**: Enhancing the game's client with features such as an improved replay viewer and UI updates.
-- **Multiplayer Improvements**: Implementing a new game server and an upgraded matchmaking lobby.
-- **Tooling Improvements**: Developing new or improving existing tools for modding and game development.
-- **Community-Driven Improvements**: Once the community grows, we plan to incorporate more features, updates, and
-  changes based on player feedback.
-
-## Running the Game
-
-To run *Generals* or *Zero Hour* using this project, you need to have the original *Command & Conquer: Generals and Zero Hour* game
-installed. The easiest way to get it is through *Command & Conquer The Ultimate Collection*
-on [Steam](https://store.steampowered.com/bundle/39394). Once the game is ready, download the latest version of the
-project from [GitHub Releases](https://github.com/TheSuperHackers/GeneralsGameCode/releases), extract the necessary 
-files, and follow the instructions in the [Wiki](https://github.com/TheSuperHackers/GeneralsGameCode/wiki).
-
-
-## Joining the Community
-
-You can chat and discuss the development of the project on our [Discord channel](https://www.community-outpost.com/discord) to get the latest updates,
-report bugs, and contribute to the project!
-
-## Building the Game Yourself
-
-We provide support for building the project on Windows and Linux. For detailed build instructions, check the
-[Wiki](https://github.com/TheSuperHackers/GeneralsGameCode/wiki/build_guides), which includes guides for VS6, VS2022,
-Docker, CLion, and links to forks supporting additional versions.
-
-### Quick Start
-
-**Windows (Visual Studio 2022)**
-```bash
-cmake --preset win32
-cmake --build build/win32 --config Release
-```
-
-**Linux (via Docker)**
-```bash
-./scripts/docker-build.sh              # Build using Docker
-./scripts/docker-install.sh --detect # Install to your game
-```
-
-### Dependency management
-
-The repository uses a vcpkg manifest (`vcpkg.json`). Dependency versions come from the `builtin-baseline` commit
-recorded there, with per-port `overrides` when a specific version is required. Update the baseline to pick up new
-versions. GitHub Actions consumes these ports through a vcpkg binary cache backed by a NuGet feed on GitHub
-Packages, keyed by vcpkg's own ABI hashes, so the first CI build warms the feed and subsequent builds pull prebuilt
-binaries instead of re-compiling everything. Pull requests from forks restore from the feed but cannot write to it.
-
-### Profiling
-
-Tracy profiling is supported in the CMake presets `win32-profile`, `win32-vcpkg-profile` and `mingw-w64-i686-profile`.
-Use `tracy-profiler.exe` from [Tracy v0.13.1](https://github.com/wolfpld/tracy/releases/tag/v0.13.1).
-If you get an error when using Tracy, try removing `dbghelp.dll` from the game binary directory.
-
-## Contributing
-
-We welcome contributions to the project! If you’re interested in contributing, you need to have knowledge of C++. Join
-the developer chat on Discord for more information on how to get started. Please make sure to read our
-[Contributing Guidelines](CONTRIBUTING.md) before submitting a pull request. You can also check out 
-the [Wiki](https://github.com/TheSuperHackers/GeneralsGameCode/wiki) for more detailed documentation.
-
-
-## License & Legal Disclaimer
-
-EA has not endorsed and does not support this product. All trademarks are the property of their respective owners.
-
-This project is licensed under the [GPL-3.0 License](https://www.gnu.org/licenses/gpl-3.0.html), which allows you to
-freely modify and distribute the source code under the terms of this license. Please see [LICENSE.md](LICENSE.md) 
-for details.
+[Original project notes](https://github.com/killtoll/genonline-client/blob/21d106202e349137c1db3522160d7499300471ac/README.md) · [License and additional terms](LICENSE.md)

@@ -1,0 +1,107 @@
+Starting headless Guard probe map
+Zero Hour headless engine probe, game frame 2
+PASS  local player, team, UI, control bar
+PASS  AmericaInfantryPilot
+PASS  AmericaVehicleHumvee
+PASS  AirF_AmericaInfantryPilot
+PASS  AmericaInfantryRanger
+PASS  real pilot identities
+PASS  unmodified slot 13
+Creating offline command windows
+PASS  distinct headless buttons and real key manager
+units: local 1 1, disabled 0 0, count 2, names AmericaVehicleHumveeCommandSet + AmericaInfantryPilotCommandSet
+  slot 11, win 00A1F45C status 88 common 0D9D43A0
+  slot 13, win 00A1F884 status 88 common 0D9D4100
+  slot 14, win 00A1FA98 status 88 common 0D9D4480
+data=13D6AC18 cmd=0D9D4100 inputOK=1 availability=1 allowed=1 single=0
+data=13D6AC18 cmd=0D9D4100 inputOK=1 availability=1 allowed=1 single=0
+  after availability: direct flags 88 88 88
+PASS  pilot first, Guard / Attack Move / Stop
+Guard key [G]
+PASS  real Guard hotkey executes
+PASS  hotkey arms correct command
+units: local 1 1, disabled 0 0, count 2, names AmericaInfantryPilotCommandSet + AmericaVehicleHumveeCommandSet
+  slot 11, win 00A1F45C status 88 common 0D9D43A0
+  slot 13, win 00A1F884 status 88 common 0D9D4100
+  slot 14, win 00A1FA98 status 88 common 0D9D4480
+data=13D6AC18 cmd=0D9D4100 inputOK=1 availability=1 allowed=1 single=0
+data=13D6AC18 cmd=0D9D4100 inputOK=1 availability=1 allowed=1 single=0
+  after availability: direct flags 88 88 88
+PASS  Humvee first, Guard visible
+PASS  control bar click arms correct command
+units: local 1 1, disabled 0 0, count 2, names AmericaInfantryPilotCommandSet + AmericaInfantryPilotCommandSet
+  slot 11, win 00A1F45C status 98 common 00000000
+  slot 13, win 00A1F884 status 98 common 00000000
+  slot 14, win 00A1FA98 status 88 common 0D9D4480
+data=13D6AC18 cmd=0D9D4100 inputOK=1 availability=-1 allowed=1 single=0
+data=13D6AC18 cmd=0D9D4100 inputOK=1 availability=-1 allowed=1 single=0
+  after availability: direct flags 98 98 88
+PASS  two pilots have no Guard
+PASS  AmericaVehicleDozer
+units: local 1 1, disabled 0 0, count 2, names AmericaVehicleHumveeCommandSet + AmericaDozerCommandSet
+  slot 11, win 00A1F45C status 88 common 0D9D43A0
+  slot 13, win 00A1F884 status 98 common 00000000
+  slot 14, win 00A1FA98 status 98 common 00000000
+data=13D6AC18 cmd=0D9D4100 inputOK=1 availability=-1 allowed=1 single=0
+data=13D6AC18 cmd=0D9D4100 inputOK=1 availability=-1 allowed=1 single=0
+  after availability: direct flags 88 98 98
+PASS  Humvee and dozer keep stock behavior
+units: local 1 1, disabled 0 0, count 2, names AmericaInfantryPilotCommandSet + AmericaVehicleHumveeCommandSet
+  slot 11, win 00A1F45C status 88 common 0D9D43A0
+  slot 13, win 00A1F884 status 88 common 0D9D4100
+  slot 14, win 00A1FA98 status 88 common 0D9D4480
+data=13D6AC18 cmd=0D9D4100 inputOK=1 availability=1 allowed=1 single=0
+data=13D6AC18 cmd=0D9D4100 inputOK=1 availability=1 allowed=1 single=0
+  after availability: direct flags 88 88 88
+  slot 11, win 00A1F45C status 88 common 0D9D43A0
+  slot 13, win 00A1F884 status 98 common 00000000
+  slot 14, win 00A1FA98 status 98 common 00000000
+data=13D6AC18 cmd=0D9D4100 inputOK=1 availability=-1 allowed=1 single=0
+data=13D6AC18 cmd=0D9D4100 inputOK=1 availability=-1 allowed=1 single=0
+data=13D6AC18 cmd=0D9D4100 inputOK=1 availability=-1 allowed=1 single=0
+PASS  an unsupported third unit still vetoes Guard
+units: local 1 1, disabled 0 1, count 2, names AmericaInfantryPilotCommandSet + AmericaVehicleHumveeCommandSet
+  slot 11, win 00A1F45C status 88 common 0D9D43A0
+  slot 13, win 00A1F884 status 88 common 0D9D4100
+  slot 14, win 00A1FA98 status 88 common 0D9D4480
+data=13D6AC18 cmd=0D9D4100 inputOK=1 availability=0 allowed=1 single=0
+data=13D6AC18 cmd=0D9D4100 inputOK=1 availability=1 allowed=1 single=0
+  after availability: direct flags 88 80 88
+PASS  pilot cannot enable EMP disabled Humvee
+PASS  AmericaJetRaptor
+units: local 1 1, disabled 0 0, count 2, names AmericaJetRaptorCommandSet + AmericaInfantryPilotCommandSet
+  slot 11, win 00A1F45C status 88 common 0D9D43A0
+  slot 13, win 00A1F884 status 88 common 0D9D4100
+  slot 14, win 00A1FA98 status 88 common 0D9D4480
+data=13D6AC18 cmd=0D9D4100 inputOK=1 availability=1 allowed=1 single=0
+data=13D6AC18 cmd=0D9D4100 inputOK=1 availability=1 allowed=1 single=0
+  after availability: direct flags 88 88 88
+PASS  Raptor keeps air and ground variants
+units: local 1 1, disabled 0 0, count 2, names AmericaVehicleHumveeCommandSet + AmericaInfantryPilotCommandSet
+  slot 11, win 00A1F45C status 88 common 0D9D43A0
+  slot 13, win 00A1F884 status 88 common 0D9D4100
+  slot 14, win 00A1FA98 status 88 common 0D9D4480
+data=13D6AC18 cmd=0D9D4100 inputOK=1 availability=1 allowed=1 single=0
+data=13D6AC18 cmd=0D9D4100 inputOK=1 availability=1 allowed=1 single=0
+  after availability: direct flags 88 88 88
+  slot 11, win 00A1F45C status 88 common 0D9D43A0
+  slot 13, win 00A1F884 status 88 common 0D9D4100
+  slot 14, win 00A1FA98 status 88 common 0D9D4480
+data=13D6AC18 cmd=0D9D4100 inputOK=1 availability=1 allowed=1 single=0
+data=13D6AC18 cmd=0D9D4100 inputOK=1 availability=1 allowed=1 single=0
+data=13D6AC18 cmd=0D9D4100 inputOK=1 availability=1 allowed=1 single=0
+PASS  Humvee and Raptor keep only common Guard
+units: local 1 1, disabled 0 0, count 2, names AmericaVehicleHumveeCommandSet + AmericaInfantryPilotCommandSet
+  slot 11, win 00A1F45C status 88 common 0D9D43A0
+  slot 13, win 00A1F884 status 88 common 0D9D4100
+  slot 14, win 00A1FA98 status 88 common 0D9D4480
+data=13D6AC18 cmd=0D9D4100 inputOK=1 availability=1 allowed=1 single=0
+data=13D6AC18 cmd=0D9D4100 inputOK=1 availability=1 allowed=1 single=0
+  after availability: direct flags 88 88 88
+Pilot state before order 1, destination 1020.0 890.0
+PASS  pilot already has a move order
+After Guard, pilot state 1, Humvee state 16, Ranger state 16, Guard state 16
+PASS  Humvee and Ranger enter AI_GUARD
+PASS  pilot move state and destination unchanged, second pilot not guarding
+PASS  object Guard leaves pilot moving
+PASS engine probe complete

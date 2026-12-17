@@ -137,6 +137,9 @@ StealthUpdate::StealthUpdate( Thing *thing, const ModuleData* moduleData ) : Upd
 	m_enabled = !data->m_teamDisguised;
 
 	m_detectionExpiresFrame = 0;
+#if !RETAIL_COMPATIBLE_CRC && !RETAIL_COMPATIBLE_XFER_SAVE
+	m_useDetectionTimerDuringEMP = FALSE;
+#endif
 	m_pulsePhaseRate		= 0.2f;
 	m_pulsePhase				= GameClientRandomValueReal(0, PI);
 
@@ -595,6 +598,24 @@ Object* StealthUpdate::calcStealthOwner()
 
 //-------------------------------------------------------------------------------------------------
 //-------------------------------------------------------------------------------------------------
+#if !RETAIL_COMPATIBLE_CRC
+void StealthUpdate::onCapture(Player* oldOwner, Player* newOwner)
+{
+	Object* self = getObject();
+	if (oldOwner == newOwner || newOwner != ThePlayerList->getNeutralPlayer() ||
+		!self->isDisabledByType(DISABLED_UNMANNED) || !self->isKindOf(KINDOF_VEHICLE) ||
+		self->isKindOf(KINDOF_DRONE) || canDisguise())
+		return;
+
+	// GenOnline @bugfix arcticdolphin 17/12/2026 Driver loss suspends updates even when another disable was already active.
+	m_detectionExpiresFrame = 0;
+	self->clearStatus(MAKE_OBJECT_STATUS_MASK2(OBJECT_STATUS_STEALTHED, OBJECT_STATUS_DETECTED));
+	Drawable* draw = self->getDrawable();
+	if (draw)
+		draw->setStealthLook(STEALTHLOOK_NONE);
+}
+#endif
+
 UpdateSleepTime StealthUpdate::calcSleepTime() const
 {
 	return m_enabled ? UPDATE_SLEEP_NONE : UPDATE_SLEEP_FOREVER;
@@ -656,6 +677,29 @@ UpdateSleepTime StealthUpdate::update()
 	{
 		return calcSleepTime();
 	}
+
+#if !RETAIL_COMPATIBLE_CRC
+	if (self->isDisabledByType(DISABLED_EMP))
+	{
+		// GenOnline @bugfix arcticdolphin 17/12/2026 EMP pauses cloak eligibility and temporary grants while working detectors still track the target.
+		if (self->testStatus(OBJECT_STATUS_STEALTHED))
+		{
+			Bool detected = m_detectionExpiresFrame > now;
+#if !RETAIL_COMPATIBLE_XFER_SAVE
+			// GenOnline @bugfix arcticdolphin 17/12/2026 Only a detection present before the uninterrupted disable retains its original visibility.
+			if (!self->testStatus(OBJECT_STATUS_DETECTED))
+				m_useDetectionTimerDuringEMP = TRUE;
+			if (!m_useDetectionTimerDuringEMP)
+				detected = TRUE;
+#endif
+			updateDetection(detected);
+		}
+		return calcSleepTime();
+	}
+#if !RETAIL_COMPATIBLE_XFER_SAVE
+	m_useDetectionTimerDuringEMP = FALSE;
+#endif
+#endif
 
 	Drawable* draw = self->getDrawable();
 
@@ -797,8 +841,16 @@ UpdateSleepTime StealthUpdate::update()
 		hintDetectableWhileUnstealthed();
 	}
 
+	updateDetection(m_detectionExpiresFrame > now);
+	return calcSleepTime();
+}
+
+void StealthUpdate::updateDetection(Bool detected)
+{
+	Object* self = getObject();
+	Drawable* draw = self->getDrawable();
 	Bool detectedStatusChangedThisFrame = FALSE;
-	if (m_detectionExpiresFrame > now)
+	if (detected)
 	{
 		// if this is the first time being detected, play stealth off sound
 		if( !self->getStatusBits().test( OBJECT_STATUS_DETECTED ) )
@@ -855,8 +907,6 @@ UpdateSleepTime StealthUpdate::update()
 		StealthLookType stealthLook = calcStealthedStatusForPlayer( self, rts::getObservedOrLocalPlayer() );
 		draw->setStealthLook( stealthLook );
 	}
-
-	return calcSleepTime();
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -1164,7 +1214,11 @@ void StealthUpdate::xfer( Xfer *xfer )
 {
 
 	// version
+#if !RETAIL_COMPATIBLE_CRC && !RETAIL_COMPATIBLE_XFER_SAVE
+	XferVersion currentVersion = 3;
+#else
 	XferVersion currentVersion = 2;
+#endif
 	XferVersion version = currentVersion;
 	xfer->xferVersion( &version, currentVersion );
 
@@ -1228,6 +1282,12 @@ void StealthUpdate::xfer( Xfer *xfer )
 	{
 		xfer->xferUnsignedInt( &m_framesGranted );
 	}
+#if !RETAIL_COMPATIBLE_CRC && !RETAIL_COMPATIBLE_XFER_SAVE
+	if (version >= 3)
+		xfer->xferBool(&m_useDetectionTimerDuringEMP);
+	else
+		m_useDetectionTimerDuringEMP = FALSE;
+#endif
 
 }
 

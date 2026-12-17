@@ -1,0 +1,38 @@
+PASS 1  No confirmation keeps the setup timeout
+PASS 2  Reversed service events and duplicate GameStart admit once
+PASS 3  LobbyState fallback and duplicate GameStart admit once
+PASS 4  Key at 4999 ms admits once
+PASS 5  Permanent missing key, no launch, controls recover, Cancel and new search succeed
+PASS 6  Engine refusal for duplicate identity recovers Back and Cancel after OK
+PASS 7  Negative roster identity rejected
+PASS 8  Requeue clears the pending wait, rejects old signals and preserves the next search
+PASS 9  Service left clears key wait and restores idle controls without LeaveLobby
+PASS 10  Cancellation clears key wait and ignores late service starts
+PASS 11  Late JoinQueue rejection cannot replace a new search
+PASS 12  MatchFound wins over a delayed queue response
+PASS 13  Closed menu ignores a delayed JoinQueue success
+PASS 14  Obsolete join generation, lobby ID and match ID never start or leave a replacement
+PASS 15  Five-second menu deadline survives unsigned clock rollover
+PASS 16  Bound sends stop at identity change, sync completion, teardown or deadline and exclude nonparticipants
+PASS 17  Always failing sends have one initial announcement and four retries maximum
+PASS 18  Repeated route toggles cannot bypass the one-second retry limit or evict a bound key
+PASS 19  A status frame without a key never satisfies authentication
+PASS 20  Closing during the key wait cannot launch the next menu session
+PASS 21  Lobby disappears without a queue notification, controls recover without another leave
+PASS 22  No send on an invalid route, reconnect repeats the same key with bounded rate
+PASS 23  Changed bound key and mismatched sender are rejected
+PASS 24  Custom game has no Quickmatch retransmission
+PASS 25  A new lobby receives a fresh key pair and an empty peer inventory
+PASS 26  A pre-roster announcement is ignored, the same key after roster arrival admits B
+PASS 27  Normal two-peer launch and acknowledgement quiescence
+PASS 28  A binds before B has its key with fresh missing status
+PASS 29  Same race with roles reversed
+PASS 30  A binds against an obsolete positive acknowledgement
+PASS 31  First final send returns failure, next attempt succeeds
+PASS 32  Lost final send recovers while receipt remains unconfirmed
+PASS 33  Lost final key and status with stale acknowledgement, retries end by deadline
+PASS 34  Both peers lose their copies and reconnect
+PASS 35  Repaired sender unblocks an original receiver using the old frame format
+PASS 36  Original sender that went silent cannot be repaired by the receiver alone, UI recovers safely
+PASS 37  24 consecutive paired sessions with alternating simulated outages and fresh lobbies
+37 checks passed. Services, transport scheduling and rendering simulated.

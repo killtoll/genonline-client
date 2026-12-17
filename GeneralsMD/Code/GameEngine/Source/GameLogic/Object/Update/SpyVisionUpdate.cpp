@@ -37,6 +37,7 @@
 #include "Common/Xfer.h"
 #include "GameLogic/GameLogic.h"
 #include "GameLogic/Module/SpyVisionUpdate.h"
+#include "GameLogic/Object.h"
 
 
 //-------------------------------------------------------------------------------------------------
@@ -48,6 +49,9 @@ SpyVisionUpdate::SpyVisionUpdate( Thing *thing, const ModuleData* moduleData ) :
 	m_currentlyActive = FALSE;
 	m_resetTimersNextUpdate = FALSE;
 	m_disabledUntilFrame = 0;
+#if !RETAIL_COMPATIBLE_CRC && !RETAIL_COMPATIBLE_XFER_SAVE
+	m_legacySpyGrant = FALSE;
+#endif
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -186,21 +190,68 @@ UpdateSleepTime SpyVisionUpdate::update()
 }
 
 //-------------------------------------------------------------------------------------------------
+#if !RETAIL_COMPATIBLE_CRC && !RETAIL_COMPATIBLE_XFER_SAVE
+struct SpyVisionGrant
+{
+	const KindOfMaskType& kinds;
+	PlayerIndex observer;
+	std::vector<ObjectID>& objects;
+};
+
+static void grantSpyVision(Object* obj, void* context)
+{
+	SpyVisionGrant& grant = *static_cast<SpyVisionGrant*>(context);
+	if (obj && obj->isAnyKindOf(grant.kinds))
+	{
+		grant.objects.push_back(obj->getID());
+		obj->setVisionSpied(TRUE, grant.observer);
+	}
+}
+#endif
+
 void SpyVisionUpdate::doActivationWork( Player *playerToSetFor, Bool setting )
 {
 	const SpyVisionUpdateModuleData *data = getSpyVisionUpdateModuleData();
 	if( playerToSetFor == nullptr  ||  ThePlayerList == nullptr )
 		return;
 
+#if !RETAIL_COMPATIBLE_CRC && !RETAIL_COMPATIBLE_XFER_SAVE
+	// GenOnline @bugfix arcticdolphin 17/12/2026 A vehicle can change owners before the vision grant expires.
+	if (!setting && !m_legacySpyGrant)
+	{
+		for (std::vector<ObjectID>::const_iterator it = m_spiedObjectIDs.begin(); it != m_spiedObjectIDs.end(); ++it)
+		{
+			Object* obj = TheGameLogic->findObjectByID(*it);
+			if (obj)
+				obj->setVisionSpied(FALSE, playerToSetFor->getPlayerIndex());
+		}
+		m_spiedObjectIDs.clear();
+		m_currentlyActive = FALSE;
+		return;
+	}
+#endif
+
 	for (Int i=0; i < ThePlayerList->getPlayerCount(); ++i)
 	{
 		Player *player = ThePlayerList->getNthPlayer(i);
 		if( playerToSetFor->getRelationship(player->getDefaultTeam()) == ENEMIES )
 		{
+#if !RETAIL_COMPATIBLE_CRC && !RETAIL_COMPATIBLE_XFER_SAVE
+			if (setting && !m_legacySpyGrant)
+			{
+				SpyVisionGrant grant = {data->m_spyOnKindof, playerToSetFor->getPlayerIndex(), m_spiedObjectIDs};
+				player->iterateObjects(grantSpyVision, &grant);
+				continue;
+			}
+#endif
 			player->setUnitsVisionSpied( setting, data->m_spyOnKindof, playerToSetFor->getPlayerIndex() );
 		}
 	}
 
+#if !RETAIL_COMPATIBLE_CRC && !RETAIL_COMPATIBLE_XFER_SAVE
+	if (!setting)
+		m_legacySpyGrant = FALSE;
+#endif
 	m_currentlyActive = setting;
 }
 
@@ -244,7 +295,11 @@ void SpyVisionUpdate::xfer( Xfer *xfer )
 {
 
 	// version
+#if !RETAIL_COMPATIBLE_CRC && !RETAIL_COMPATIBLE_XFER_SAVE
+	XferVersion currentVersion = 3;
+#else
 	XferVersion currentVersion = 2;
+#endif
 	XferVersion version = currentVersion;
 	xfer->xferVersion( &version, currentVersion );
 
@@ -261,6 +316,18 @@ void SpyVisionUpdate::xfer( Xfer *xfer )
 		xfer->xferBool( &m_resetTimersNextUpdate );
 		xfer->xferUnsignedInt( &m_disabledUntilFrame );
 	}
+#if !RETAIL_COMPATIBLE_CRC && !RETAIL_COMPATIBLE_XFER_SAVE
+	if (version >= 3)
+	{
+		xfer->xferBool(&m_legacySpyGrant);
+		xfer->xferSTLObjectIDVector(&m_spiedObjectIDs);
+	}
+	else
+	{
+		// GenOnline @bugfix arcticdolphin 17/12/2026 Older active saves contain no recipient list for this grant.
+		m_legacySpyGrant = m_currentlyActive;
+	}
+#endif
 
 }
 

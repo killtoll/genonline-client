@@ -1,0 +1,4 @@
+Pilot + Humvee  Attack Move visible, Stop visible, Guard hidden
+Humvee + Pilot  Attack Move visible, Stop visible, Guard hidden
+Forced player Guard messages received by pilot: 1
+PASS baseline reproduction, 11 checks

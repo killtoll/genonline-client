@@ -1,0 +1,314 @@
+{
+  "checks": [
+    {
+      "detail": "fps=60/60/60",
+      "name": "trace rates agree",
+      "ok": true
+    },
+    {
+      "detail": "start=3/3/510",
+      "name": "recording start frames match scenario",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "all expected lanes present",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference frame 295 visible setup",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference frame 295 stack setup",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference frame 295 repeat setup",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference frame 295 patriot setup",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference frame 295 arrive setup",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference frame 295 comanche setup",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference frame 295 hidden setup",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference frame 295 barracks setup",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference frame 295 normal setup",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference frame 295 prior setup",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference frame 295 temporary setup",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference frame 295 both setup",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference pre-EMP sighted target visible",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference pre-EMP hidden target hidden",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference frame 300 EMP stack applied",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference EMP does not reveal without detector",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference detector disabled by EMP",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "reference regular detection still works",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed frame 295 visible setup",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed frame 295 stack setup",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed frame 295 repeat setup",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed frame 295 patriot setup",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed frame 295 arrive setup",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed frame 295 comanche setup",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed frame 295 hidden setup",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed frame 295 barracks setup",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed frame 295 normal setup",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed frame 295 prior setup",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed frame 295 temporary setup",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed frame 295 both setup",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed late detector reveals EMP target",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed no detector remains hidden",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed earlier reveal remains visible",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed disabled detector does not reveal",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed repeat reveal refreshed",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed stacked disable survives hacked expiry",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed structure detector reveals",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed stealth helicopter detector reveals",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed Patriot EMP duration retained",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed normal target control case",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed already-visible nonstealth target",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed temporary stealth grant under EMP",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed target hides after detector leaves",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed detector reactivation reveals target",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed patriot active before explicit clear",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed patriot clears on explicit frame",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed comanche active before explicit clear",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed comanche clears on explicit frame",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed arrive active before explicit clear",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed arrive clears on explicit frame",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed repeat active through last sample",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fixed stack active through last sample",
+      "ok": true
+    },
+    {
+      "detail": "observed start frame 510",
+      "name": "load trace begins at saved frame",
+      "ok": true
+    },
+    {
+      "detail": "fixed=331 load=331",
+      "name": "load trace covers same post-save frames",
+      "ok": true
+    },
+    {
+      "detail": "compared 3972 rows",
+      "name": "save-load traces match row-for-row",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "load retains disabled detector state",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "load retains prior detector reveal",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "load reconstructs hidden look on next frame",
+      "ok": true
+    }
+  ],
+  "ok": true,
+  "summary": {
+    "failed": 0,
+    "passed": 61
+  }
+}

@@ -123,9 +123,20 @@ public:
 
 
 	virtual UpdateSleepTime update() override;
+#if !RETAIL_COMPATIBLE_CRC
+	virtual void onCapture(Player* oldOwner, Player* newOwner) override;
+#endif
 
 	//Still gets called, even if held -ML
-	virtual DisabledMaskType getDisabledTypesToProcess() const override { return MAKE_DISABLED_MASK( DISABLED_HELD ); }
+	virtual DisabledMaskType getDisabledTypesToProcess() const override
+	{
+#if !RETAIL_COMPATIBLE_CRC
+		// GenOnline @bugfix arcticdolphin 17/12/2026 Disguises require their own transition sequence.
+		if (!canDisguise())
+			return MAKE_DISABLED_MASK2(DISABLED_HELD, DISABLED_EMP);
+#endif
+		return MAKE_DISABLED_MASK(DISABLED_HELD);
+	}
 
 	// ??? ugh
 	Bool isDisguised() const { return m_disguiseAsTemplate != nullptr; }
@@ -159,6 +170,10 @@ protected:
 
 private:
 	UnsignedInt						m_stealthAllowedFrame;
+	void updateDetection(Bool detected);
+#if !RETAIL_COMPATIBLE_CRC && !RETAIL_COMPATIBLE_XFER_SAVE
+	Bool m_useDetectionTimerDuringEMP;
+#endif
 	UnsignedInt						m_detectionExpiresFrame;
 	mutable UnsignedInt		m_nextBlackMarketCheckFrame;
 	Bool									m_enabled;

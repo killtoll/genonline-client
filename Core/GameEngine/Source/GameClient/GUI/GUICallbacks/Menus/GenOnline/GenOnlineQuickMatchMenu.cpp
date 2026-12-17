@@ -258,10 +258,33 @@ static const Int defaultMatchStartCountdownMs = 5000;
 static Int matchStartCountdownDurationMs = defaultMatchStartCountdownMs;
 static Int matchStartCountdownLastSecond = 0;
 
-// The service starts the match on its own clock, so a key still on its way gets this long before the launch goes ahead.
 static const UnsignedInt keyWaitMs = 5000;
-static UnsignedInt s_keyWaitStart = 0;
+struct PendingQuickMatchStart
+{
+	int64_t lobbyID = -1;
+	uint64_t generation = 0;
+	uint64_t matchID = 0;
+	UnsignedInt since = 0;
+};
+static PendingQuickMatchStart s_pendingStart;
+static uint64_t s_queueRequest = 0;
 static void (*s_startQuickMatch)() = nullptr;
+
+static void failedMatchStart()
+{
+	s_pendingStart = {};
+	matchFoundTimeoutStart = 0;
+	matchStartCountdownLastSecond = 0;
+	if (!GenOnlineQuickMatchTextWindow || !buttonBack || !buttonStop || !buttonWiden)
+	{
+		return;
+	}
+	Int index = GadgetListBoxAddEntryText(GenOnlineQuickMatchTextWindow, UnicodeString(L"The match could not start. Stop and search again."), GOUIColor(GOUICOLOR_NOTICE, GameMakeColor(255, 194, 25, 255)), -1, -1);
+	GadgetListBoxSetItemData(GenOnlineQuickMatchTextWindow, (void*)-1, index);
+	buttonBack->winEnable(TRUE);
+	buttonStop->winEnable(TRUE);
+	buttonWiden->winEnable(FALSE);
+}
 
 static Bool quickMatchKeysReady()
 {
@@ -271,7 +294,7 @@ static Bool quickMatchKeysReady()
 	GenOnlineGame* pGame = pLobbyInterface == nullptr ? nullptr : pLobbyInterface->GetCurrentGame();
 	if (pAuth == nullptr || pMesh == nullptr || pGame == nullptr)
 	{
-		return TRUE;
+		return FALSE;
 	}
 
 	std::vector<int64_t> peers;
@@ -288,21 +311,36 @@ static Bool quickMatchKeysReady()
 
 static void tryQuickMatchStart()
 {
-	if (s_keyWaitStart == 0)
+	if (s_pendingStart.lobbyID == -1)
 	{
 		return;
 	}
-	const Bool ready = quickMatchKeysReady();
-	const UnsignedInt waitedMs = timeGetTime() - s_keyWaitStart;
-	if (!ready && waitedMs < keyWaitMs)
+	auto* lobby = GenOnlineServicesManager::GetInterface<GenOnlineLobbyInterface>();
+	if (!lobby || !lobby->IsInLobby() || !lobby->GetCurrentGame())
 	{
+		failedMatchStart();
 		return;
 	}
-	if (!ready)
+	if (lobby->GetLobbyJoinGeneration() != s_pendingStart.generation || lobby->GetCurrentLobby().lobbyID != s_pendingStart.lobbyID
+		|| lobby->GetCurrentMatchID() != s_pendingStart.matchID || lobby->GetCurrentLobby().lobby_type != ELobbyType::QuickMatch)
 	{
-		NetworkLog(ELogVerbosity::LOG_RELEASE, "[QUICKMATCH] Starting without every match key after %u ms", waitedMs);
+		NetworkLog(ELogVerbosity::LOG_RELEASE, "[QUICKMATCH] Dropped pending start after the lobby or match changed");
+		failedMatchStart();
+		return;
 	}
-	s_keyWaitStart = 0;
+	if (!quickMatchKeysReady())
+	{
+		const UnsignedInt waitedMs = timeGetTime() - s_pendingStart.since;
+		if (waitedMs < keyWaitMs)
+		{
+			return;
+		}
+		NetworkLog(ELogVerbosity::LOG_RELEASE, "[QUICKMATCH] Match key wait expired after %u ms", waitedMs);
+		failedMatchStart();
+		lobby->LeaveCurrentLobby();
+		return;
+	}
+	s_pendingStart = {};
 	if (s_startQuickMatch != nullptr)
 	{
 		s_startQuickMatch();
@@ -975,7 +1013,7 @@ void GenOnlineQuickMatchMenuInit( WindowLayout *layout, void *userData )
 	matchFoundTimeoutStart = 0;
 	matchFoundTimeoutDurationMs = lobbyTimeoutMs;
 	matchStartCountdownLastSecond = 0;
-	s_keyWaitStart = 0;
+	s_pendingStart = {};
 
 	delete TheNAT;
 	TheNAT = nullptr;
@@ -1214,6 +1252,7 @@ void GenOnlineQuickMatchMenuInit( WindowLayout *layout, void *userData )
 
 	pLobbyInterface->RegisterForCannotConnectToLobbyCallback([](void)
 		{
+			s_pendingStart = {};
 			Int index = GadgetListBoxAddEntryText(GenOnlineQuickMatchTextWindow, UnicodeString(L"Could not connect to a player, waiting for the matchmaker..."), GameSpyColor[GSCOLOR_DEFAULT], -1, -1);
 			GadgetListBoxSetItemData(GenOnlineQuickMatchTextWindow, (void*)-1, index);
 
@@ -1283,6 +1322,10 @@ void GenOnlineQuickMatchMenuInit( WindowLayout *layout, void *userData )
 
 		pLobbyInterface->RegisterForMatchmakingMatchFoundCallback([]()
 			{
+				++s_queueRequest;
+				s_pendingStart = {};
+				buttonStart->winHide(TRUE);
+				buttonStop->winHide(FALSE);
 				buttonBack->winEnable(FALSE);
 				buttonStop->winEnable(FALSE);
 				matchFoundTimeoutDurationMs = lobbyTimeoutMs;
@@ -1297,16 +1340,22 @@ void GenOnlineQuickMatchMenuInit( WindowLayout *layout, void *userData )
 
 		pLobbyInterface->RegisterForMatchmakingRequeueCallback([]()
 			{
+				++s_queueRequest;
+				s_pendingStart = {};
 				matchFoundTimeoutStart = 0;
 				matchFoundTimeoutDurationMs = lobbyTimeoutMs;
 				matchStartCountdownLastSecond = 0;
 				buttonBack->winEnable(TRUE);
+				buttonStart->winHide(TRUE);
+				buttonStop->winHide(FALSE);
 				buttonStop->winEnable(TRUE);
 				buttonWiden->winEnable(TRUE);
 			});
 
 		pLobbyInterface->RegisterForMatchmakingLeftCallback([]()
 			{
+				++s_queueRequest;
+				s_pendingStart = {};
 				matchFoundTimeoutStart = 0;
 				matchFoundTimeoutDurationMs = lobbyTimeoutMs;
 				matchStartCountdownLastSecond = 0;
@@ -1335,22 +1384,17 @@ void GenOnlineQuickMatchMenuInit( WindowLayout *layout, void *userData )
 				matchStartCountdownLastSecond = countdownMs > 0 ? (countdownMs + 999) / 1000 : 0;
 			});
 
-		// A match that cannot start leaves the player in the queue screen with Back and Stop usable again.
-		static auto failedMatchStart = []()
-			{
-				Int index = GadgetListBoxAddEntryText(GenOnlineQuickMatchTextWindow, UnicodeString(L"The match could not start. Stop and search again."), GOUIColor(GOUICOLOR_NOTICE, GameMakeColor(255, 194, 25, 255)), -1, -1);
-				GadgetListBoxSetItemData(GenOnlineQuickMatchTextWindow, (void*)-1, index);
-				buttonBack->winEnable(TRUE);
-				buttonStop->winEnable(TRUE);
-			};
-
 		pLobbyInterface->RegisterForMatchmakingStartGameCallback([]()
 			{
+				auto* lobby = GenOnlineServicesManager::GetInterface<GenOnlineLobbyInterface>();
+				if (!lobby || !lobby->IsInLobby() || lobby->GetCurrentLobby().lobby_type != ELobbyType::QuickMatch)
+				{
+					return;
+				}
 				matchFoundTimeoutStart = 0;
 				matchStartCountdownLastSecond = 0;
 				NetworkLog(ELogVerbosity::LOG_DEBUG, "[QUICKMATCH] GOT START GAME EVENT");
-				const UnsignedInt now = timeGetTime();
-				s_keyWaitStart = now != 0 ? now : 1;
+				s_pendingStart = { lobby->GetCurrentLobby().lobbyID, lobby->GetLobbyJoinGeneration(), lobby->GetCurrentMatchID(), timeGetTime() };
 				tryQuickMatchStart();
 			});
 
@@ -1392,8 +1436,15 @@ void GenOnlineQuickMatchMenuInit( WindowLayout *layout, void *userData )
 				GameSpyCloseOverlay(GSOVERLAY_BUDDY);
 				GameSpyCloseOverlay(GSOVERLAY_PLAYERINFO);
 
+				const uint64_t generation = s_quickMatchMenuGeneration;
+				const uint64_t request = s_queueRequest;
 				*TheGenOnlineGame = *myGame;
 				TheGenOnlineGame->startGame(0);
+				// A rejected launch can destroy the game before startGame returns.
+				if (generation == s_quickMatchMenuGeneration && request == s_queueRequest && TheGenOnlineGame == nullptr)
+				{
+					failedMatchStart();
+				}
 			};
 		s_startQuickMatch = startMatch;
 
@@ -1403,6 +1454,7 @@ void GenOnlineQuickMatchMenuInit( WindowLayout *layout, void *userData )
 
 				if (result != EJoinLobbyResult::JoinLobbyResult_Success || !pLobbyInterface->IsInLobby())
 				{
+					s_pendingStart = {};
 					Int index = GadgetListBoxAddEntryText(GenOnlineQuickMatchTextWindow, UnicodeString(L"Could not join the match lobby, waiting for the matchmaker..."), GameSpyColor[GSCOLOR_DEFAULT], -1, -1);
 					GadgetListBoxSetItemData(GenOnlineQuickMatchTextWindow, (void*)-1, index);
 
@@ -1623,7 +1675,8 @@ void GenOnlineQuickMatchMenuShutdown( WindowLayout *layout, void *userData )
 	selectedImage = unselectedImage = nullptr;
 	matchFoundTimeoutStart = 0;
 	matchStartCountdownLastSecond = 0;
-	s_keyWaitStart = 0;
+	s_pendingStart = {};
+	s_startQuickMatch = nullptr;
 
 	isShuttingDown = true;
 
@@ -1925,6 +1978,11 @@ WindowMsgHandledType GenOnlineQuickMatchMenuSystem( GameWindow *window, Unsigned
 
 				if ( controlID == buttonStopID )
 				{
+					++s_queueRequest;
+					s_pendingStart = {};
+					matchFoundTimeoutStart = 0;
+					matchStartCountdownLastSecond = 0;
+					buttonBack->winEnable(TRUE);
 					buttonWiden->winEnable(FALSE);
 					buttonStart->winEnable(TRUE);
 					buttonStart->winHide(FALSE);
@@ -2039,9 +2097,10 @@ WindowMsgHandledType GenOnlineQuickMatchMenuSystem( GameWindow *window, Unsigned
 					if (pMatchmakingInterface != nullptr)
 					{
 						const uint64_t generationForStart = s_quickMatchMenuGeneration;
-						pMatchmakingInterface->StartMatchmaking(playlistID, vecSelectedMapIndexes, [generationForStart](bool bSuccess)
+						const uint64_t request = ++s_queueRequest;
+						pMatchmakingInterface->StartMatchmaking(playlistID, vecSelectedMapIndexes, [generationForStart, request](bool bSuccess)
 							{
-								if (generationForStart != s_quickMatchMenuGeneration)
+								if (generationForStart != s_quickMatchMenuGeneration || request != s_queueRequest)
 								{
 					// menu closed; static window pointers may be stale
 									return;

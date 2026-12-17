@@ -147,7 +147,8 @@ LinearOffsetTextureMapperClass::LinearOffsetTextureMapperClass(const LinearOffse
 
 void LinearOffsetTextureMapperClass::Reset()
 {
-	Set_Current_UV_Offset(Vector2(0.0f, 0.0f));
+	// GenOnline @bugfix arcticdolphin 17/12/2026 The starting offset also applies to stationary textures.
+	Set_Current_UV_Offset(StartingUVOffset);
 	LastUsedSyncTime = WW3D::Get_Sync_Time();
 }
 
@@ -300,14 +301,16 @@ void GridTextureMapperClass::update_temporal_state()
 	Remainder += delta;
 	LastUsedSyncTime = now;
 
-	int new_frame = (int)CurrentFrame + ((int)(Remainder / MSPerFrame) * Sign);
-	new_frame=new_frame % LastFrame;
-
-	if (new_frame<0) {
-		CurrentFrame=LastFrame+new_frame;
-	} else {
-		CurrentFrame=(unsigned int) new_frame;
+	// GenOnline @bugfix arcticdolphin 17/12/2026 Reverse playback needs signed arithmetic when the frame count is unsigned.
+	const int64_t steps = Remainder / MSPerFrame;
+	int64_t new_frame = CurrentFrame + steps * Sign;
+	if (new_frame < 0 || new_frame >= LastFrame) {
+		new_frame %= LastFrame;
+		if (new_frame < 0) {
+			new_frame += LastFrame;
+		}
 	}
+	CurrentFrame = static_cast<unsigned int>(new_frame);
 	Remainder = Remainder % MSPerFrame;
 }
 

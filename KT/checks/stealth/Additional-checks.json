@@ -1,0 +1,720 @@
+[
+  {
+    "name": "arrive before fix",
+    "ok": true,
+    "detail": {
+      "emp": "1",
+      "detected": "0",
+      "visible": "0",
+      "attack": "0"
+    }
+  },
+  {
+    "name": "comanche before fix",
+    "ok": true,
+    "detail": {
+      "emp": "1",
+      "detected": "0",
+      "visible": "0",
+      "attack": "0"
+    }
+  },
+  {
+    "name": "barracks before fix",
+    "ok": true,
+    "detail": {
+      "emp": "1",
+      "detected": "0",
+      "visible": "0",
+      "attack": "0"
+    }
+  },
+  {
+    "name": "patriot before fix",
+    "ok": true,
+    "detail": {
+      "emp": "1",
+      "detected": "0",
+      "visible": "0",
+      "attack": "0"
+    }
+  },
+  {
+    "name": "pre-existing detection kept until EMP removed",
+    "ok": true,
+    "detail": {
+      "emp": "1",
+      "detected": "1",
+      "attack": "3"
+    }
+  },
+  {
+    "name": "pre-existing detection ended after EMP",
+    "ok": true,
+    "detail": {
+      "emp": "0",
+      "detected": "0",
+      "attack": "0"
+    }
+  },
+  {
+    "name": "repeated EMP and two detectors do not lock new sight",
+    "ok": true,
+    "detail": {
+      "emp": "1",
+      "detected": "0",
+      "visible": "0",
+      "attack": "0"
+    }
+  },
+  {
+    "name": "coexisting hack keeps ordinary stealth updates suspended",
+    "ok": true,
+    "detail": {
+      "emp": "1",
+      "hacked": "1",
+      "detected": "0",
+      "attack": "0"
+    }
+  },
+  {
+    "name": "uncrewed standard Outpost lost cloak in motion before mine",
+    "ok": true,
+    "detail": {
+      "unmanned": "1",
+      "before": "0",
+      "speed": "1",
+      "hits": "1",
+      "alive": "0"
+    }
+  },
+  {
+    "name": "contactsBase01 empty Outpost reached movement fallback",
+    "ok": true,
+    "detail": [
+      [
+        "976",
+        "moveFallback"
+      ],
+      [
+        "976",
+        "add"
+      ]
+    ]
+  },
+  {
+    "name": "crewFinal empty Outpost reached movement fallback",
+    "ok": true,
+    "detail": [
+      [
+        "976",
+        "moveFallback"
+      ],
+      [
+        "976",
+        "capture"
+      ]
+    ]
+  },
+  {
+    "name": "actual snipe empty Outpost formerly got a passenger",
+    "ok": true,
+    "detail": {
+      "owner": "0",
+      "unmanned": "1",
+      "inside": "1"
+    }
+  },
+  {
+    "name": "actual snipe empty Outpost now has a driver and can cloak",
+    "ok": true,
+    "detail": {
+      "owner": "1",
+      "unmanned": "0",
+      "inside": "0",
+      "stealth": "1"
+    }
+  },
+  {
+    "name": "BQuad power impact no free reveal",
+    "ok": true,
+    "detail": {
+      "pulse": "480",
+      "leaf": "480",
+      "stealth": "1",
+      "detected": "0",
+      "emp": "1",
+      "visible": "0",
+      "hidden": "1",
+      "attack": "0"
+    }
+  },
+  {
+    "name": "BQuad ordinary scan after impact",
+    "ok": true,
+    "detail": {
+      "hit": "1161",
+      "airHit": "1451",
+      "detected": "1",
+      "emp": "1",
+      "visible": "1",
+      "hidden": "0",
+      "attack": "2",
+      "detectorEMP": "0"
+    }
+  },
+  {
+    "name": "BQuad withdraw while disabled",
+    "ok": true,
+    "detail": {
+      "withdraw": "1701",
+      "airWithdraw": "1991",
+      "detected": "0",
+      "emp": "1",
+      "visible": "0",
+      "hidden": "1",
+      "attack": "0"
+    }
+  },
+  {
+    "name": "BBike power impact no free reveal",
+    "ok": true,
+    "detail": {
+      "pulse": "480",
+      "leaf": "480",
+      "stealth": "1",
+      "detected": "0",
+      "emp": "1",
+      "visible": "0",
+      "hidden": "1",
+      "attack": "0"
+    }
+  },
+  {
+    "name": "BBike ordinary scan after impact",
+    "ok": true,
+    "detail": {
+      "hit": "1161",
+      "airHit": "1451",
+      "detected": "1",
+      "emp": "1",
+      "visible": "1",
+      "hidden": "0",
+      "attack": "2",
+      "detectorEMP": "0"
+    }
+  },
+  {
+    "name": "BBike withdraw while disabled",
+    "ok": true,
+    "detail": {
+      "withdraw": "1701",
+      "airWithdraw": "1991",
+      "detected": "0",
+      "emp": "1",
+      "visible": "0",
+      "hidden": "1",
+      "attack": "0"
+    }
+  },
+  {
+    "name": "FComanche1 power impact no free reveal",
+    "ok": true,
+    "detail": {
+      "pulse": "480",
+      "leaf": "480",
+      "stealth": "1",
+      "detected": "0",
+      "emp": "1",
+      "visible": "0",
+      "hidden": "1",
+      "attack": "0"
+    }
+  },
+  {
+    "name": "FComanche1 ordinary scan after impact",
+    "ok": true,
+    "detail": {
+      "hit": "1161",
+      "airHit": "1451",
+      "detected": "1",
+      "emp": "1",
+      "visible": "1",
+      "hidden": "0",
+      "attack": "2",
+      "detectorEMP": "0"
+    }
+  },
+  {
+    "name": "FComanche1 withdraw while disabled",
+    "ok": true,
+    "detail": {
+      "withdraw": "1701",
+      "airWithdraw": "1991",
+      "detected": "0",
+      "emp": "1",
+      "visible": "0",
+      "hidden": "1",
+      "attack": "0"
+    }
+  },
+  {
+    "name": "FComanche2 power impact no free reveal",
+    "ok": true,
+    "detail": {
+      "pulse": "480",
+      "leaf": "480",
+      "stealth": "1",
+      "detected": "0",
+      "emp": "1",
+      "visible": "0",
+      "hidden": "1",
+      "attack": "0"
+    }
+  },
+  {
+    "name": "FComanche2 ordinary scan after impact",
+    "ok": true,
+    "detail": {
+      "hit": "1161",
+      "airHit": "1451",
+      "detected": "1",
+      "emp": "1",
+      "visible": "1",
+      "hidden": "0",
+      "attack": "2",
+      "detectorEMP": "0"
+    }
+  },
+  {
+    "name": "FComanche2 withdraw while disabled",
+    "ok": true,
+    "detail": {
+      "withdraw": "1701",
+      "airWithdraw": "1991",
+      "detected": "0",
+      "emp": "1",
+      "visible": "0",
+      "hidden": "1",
+      "attack": "0"
+    }
+  },
+  {
+    "name": "before normal fog",
+    "ok": true,
+    "detail": {
+      "G": "1",
+      "H": "1"
+    }
+  },
+  {
+    "name": "before legitimate spy sight",
+    "ok": true,
+    "detail": {
+      "G": "0",
+      "H": "0",
+      "activated": "240"
+    }
+  },
+  {
+    "name": "before active after legal driver kill",
+    "ok": true,
+    "detail": {
+      "G": "0",
+      "H": "0",
+      "shot": "810",
+      "unmanned": "1",
+      "owner": "0"
+    }
+  },
+  {
+    "name": "after normal fog",
+    "ok": true,
+    "detail": {
+      "G": "1",
+      "H": "1"
+    }
+  },
+  {
+    "name": "after legitimate spy sight",
+    "ok": true,
+    "detail": {
+      "G": "0",
+      "H": "0",
+      "activated": "240"
+    }
+  },
+  {
+    "name": "after active after legal driver kill",
+    "ok": true,
+    "detail": {
+      "G": "0",
+      "H": "0",
+      "shot": "810",
+      "unmanned": "1",
+      "owner": "0"
+    }
+  },
+  {
+    "name": "overlap normal fog",
+    "ok": true,
+    "detail": {
+      "G": "1",
+      "H": "1"
+    }
+  },
+  {
+    "name": "overlap legitimate spy sight",
+    "ok": true,
+    "detail": {
+      "G": "0",
+      "H": "0",
+      "activated": "240"
+    }
+  },
+  {
+    "name": "overlap active after legal driver kill",
+    "ok": true,
+    "detail": {
+      "G": "0",
+      "H": "0",
+      "shot": "810",
+      "unmanned": "1",
+      "owner": "0"
+    }
+  },
+  {
+    "name": "leaked sight after expiry before patch",
+    "ok": true,
+    "detail": {
+      "G": "0",
+      "H": "1"
+    }
+  },
+  {
+    "name": "witness returns to fog after patch",
+    "ok": true,
+    "detail": {
+      "G": "1",
+      "H": "1"
+    }
+  },
+  {
+    "name": "overlap retains second grant",
+    "ok": true,
+    "detail": {
+      "G": "0",
+      "H": "0",
+      "second": "660"
+    }
+  },
+  {
+    "name": "single all four locations fogged",
+    "ok": true,
+    "detail": {
+      "G": "1",
+      "H": "1",
+      "GTruck": "1",
+      "HTruck": "1",
+      "owner": "0",
+      "unmanned": "1"
+    }
+  },
+  {
+    "name": "overlap all four locations fogged",
+    "ok": true,
+    "detail": {
+      "G": "1",
+      "H": "1",
+      "GTruck": "1",
+      "HTruck": "1",
+      "owner": "0",
+      "unmanned": "1"
+    }
+  },
+  {
+    "name": "loaded all four locations fogged",
+    "ok": true,
+    "detail": {
+      "G": "1",
+      "H": "1",
+      "GTruck": "1",
+      "HTruck": "1",
+      "owner": "0",
+      "unmanned": "1"
+    }
+  },
+  {
+    "name": "saved spy state matches from frame 900 through 1680",
+    "ok": true,
+    "detail": 781
+  },
+  {
+    "name": "boardFinal uses same instrumented executable and clean exit",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "crewFinal uses same instrumented executable and clean exit",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "empFinal uses same instrumented executable and clean exit",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "empResume uses same instrumented executable and clean exit",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "spyFinal uses same instrumented executable and clean exit",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "spyDual uses same instrumented executable and clean exit",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "spyResume uses same instrumented executable and clean exit",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mapFinal uses same instrumented executable and clean exit",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "workerFinal uses same instrumented executable and clean exit",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "guardFinal uses same instrumented executable and clean exit",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "groupFinal uses same instrumented executable and clean exit",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "launchFixedEMP exact launcher executable boots expected map and exits cleanly",
+    "ok": true,
+    "detail": {
+      "hash": "4a0298727e8c59b781c2496a357120d1410a7e9e0ef735c3b54a528495cac03f",
+      "lastTick": 540
+    }
+  },
+  {
+    "name": "launchFixedDriver exact launcher executable boots expected map and exits cleanly",
+    "ok": true,
+    "detail": {
+      "hash": "4a0298727e8c59b781c2496a357120d1410a7e9e0ef735c3b54a528495cac03f",
+      "lastTick": 630
+    }
+  },
+  {
+    "name": "baseLaunchEMP exact launcher executable boots expected map and exits cleanly",
+    "ok": true,
+    "detail": {
+      "hash": "548f6fac7080054aaf39130a868fb02a566b1811292f6eee02a9463bbf245956",
+      "lastTick": 540
+    }
+  },
+  {
+    "name": "baseLaunchDriver exact launcher executable boots expected map and exits cleanly",
+    "ok": true,
+    "detail": {
+      "hash": "548f6fac7080054aaf39130a868fb02a566b1811292f6eee02a9463bbf245956",
+      "lastTick": 600
+    }
+  },
+  {
+    "name": "release and baseline client files match manifest",
+    "ok": true,
+    "detail": 22
+  },
+  {
+    "name": "identical game data and maps in both profiles",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "release has no instrumented scenarios",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "extended group on slope 436",
+    "ok": true,
+    "detail": {
+      "owner": "1",
+      "changes": "1",
+      "consumed": "1",
+      "entered": "0",
+      "wrongTeam": "0"
+    }
+  },
+  {
+    "name": "friendly group control on slope 436",
+    "ok": true,
+    "detail": {
+      "owner": "1",
+      "changes": "0",
+      "consumed": "0",
+      "entered": "1",
+      "wrongTeam": "0"
+    }
+  },
+  {
+    "name": "extended group on slope 840",
+    "ok": true,
+    "detail": {
+      "owner": "1",
+      "changes": "1",
+      "consumed": "1",
+      "entered": "0",
+      "wrongTeam": "0"
+    }
+  },
+  {
+    "name": "friendly group control on slope 840",
+    "ok": true,
+    "detail": {
+      "owner": "1",
+      "changes": "0",
+      "consumed": "0",
+      "entered": "1",
+      "wrongTeam": "0"
+    }
+  },
+  {
+    "name": "extended group on slope 1157",
+    "ok": true,
+    "detail": {
+      "owner": "1",
+      "changes": "1",
+      "consumed": "1",
+      "entered": "1",
+      "wrongTeam": "0"
+    }
+  },
+  {
+    "name": "friendly group control on slope 1157",
+    "ok": true,
+    "detail": {
+      "owner": "1",
+      "changes": "0",
+      "consumed": "0",
+      "entered": "2",
+      "wrongTeam": "0"
+    }
+  },
+  {
+    "name": "extended group on slope 1499",
+    "ok": true,
+    "detail": {
+      "owner": "1",
+      "changes": "1",
+      "consumed": "1",
+      "entered": "1",
+      "wrongTeam": "0"
+    }
+  },
+  {
+    "name": "friendly group control on slope 1499",
+    "ok": true,
+    "detail": {
+      "owner": "1",
+      "changes": "0",
+      "consumed": "0",
+      "entered": "2",
+      "wrongTeam": "0"
+    }
+  },
+  {
+    "name": "extended group on slope 2040",
+    "ok": true,
+    "detail": {
+      "owner": "1",
+      "changes": "1",
+      "consumed": "1",
+      "entered": "1",
+      "wrongTeam": "0"
+    }
+  },
+  {
+    "name": "friendly group control on slope 2040",
+    "ok": true,
+    "detail": {
+      "owner": "1",
+      "changes": "0",
+      "consumed": "0",
+      "entered": "2",
+      "wrongTeam": "0"
+    }
+  },
+  {
+    "name": "slopeLong three remaining infantry reached the same distant point and kept their goals",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "slopeFriendly three remaining infantry reached the same distant point and kept their goals",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "forced direct damage is an illegal shot and initial arrival stalls",
+    "ok": true,
+    "detail": {
+      "legal": "0",
+      "fired": "2",
+      "owner": "0",
+      "unmanned": "1",
+      "order": "2",
+      "visible": "1"
+    }
+  },
+  {
+    "name": "former owner can regain Outpost after another order",
+    "ok": true,
+    "detail": {
+      "owner": "2",
+      "unmanned": "0",
+      "crew1": "0"
+    }
+  },
+  {
+    "name": "former owner recovers its hidden cloak",
+    "ok": true,
+    "detail": {
+      "owner": "2",
+      "unmanned": "0",
+      "stealth": "1",
+      "hidden": "1"
+    }
+  },
+  {
+    "name": "slopeLong clean exit with the extended test version",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "slopeFriendly clean exit with the extended test version",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "forcedLong clean exit with the extended test version",
+    "ok": true,
+    "detail": ""
+  }
+]

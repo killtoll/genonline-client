@@ -40,6 +40,36 @@
 #include "GameClient/InGameUI.h"
 #include "GameLogic/Object.h"
 
+#if defined(GENONLINE) && RTS_ZEROHOUR
+#include "GameLogic/PilotGuard.h"
+
+static bool isGuardButton(const CommandButton *button)
+{
+	if (!button)
+		return false;
+	const GUICommandType type = button->getCommandType();
+	return type == GUI_COMMAND_GUARD || type == GUI_COMMAND_GUARD_WITHOUT_PURSUIT ||
+		type == GUI_COMMAND_GUARD_FLYING_UNITS_ONLY;
+}
+
+// GenOnline @bugfix arcticdolphin 17/12/2026 A pilot leaves Guard slots to the other selected units.
+static const CommandSet *pilotGuardSource(ControlBar *bar, const DrawableList &selection)
+{
+	const Object *source = nullptr;
+	for (Drawable *draw : selection)
+	{
+		const Object *unit = draw ? draw->getObject() : nullptr;
+		if (!unit || unit->isKindOf(KINDOF_IGNORED_IN_GUI) || unit->getStatusBits().test(OBJECT_STATUS_SOLD))
+			continue;
+		if (!unit->isLocallyControlled())
+			return nullptr;
+		if (!source && !PilotGuard::isPilot(unit))
+			source = unit;
+	}
+	return source ? bar->findCommandSet(source->getCommandSetString()) : nullptr;
+}
+#endif
+
 
 
 
@@ -105,6 +135,20 @@ void ControlBar::addCommonCommands( Drawable *draw, Bool firstDrawable )
 
 	}
 
+#if defined(GENONLINE) && RTS_ZEROHOUR
+	const CommandSet *guardSource = PilotGuard::isPilot(obj)
+		? pilotGuardSource(this, *TheInGameUI->getAllSelectedDrawables()) : nullptr;
+	const auto commandAt = [commandSet, guardSource](Int slot) {
+		const CommandButton *button = commandSet->getCommandButton(slot);
+		if (!button && guardSource)
+		{
+			const CommandButton *candidate = guardSource->getCommandButton(slot);
+			if (isGuardButton(candidate) && BitIsSet(candidate->getOptions(), OK_FOR_MULTI_SELECT))
+				return candidate;
+		}
+		return button;
+	};
+#endif
 
 	//
 	// easy case, if we're adding the first drawable we simply just add any of the commands
@@ -120,7 +164,11 @@ void ControlBar::addCommonCommands( Drawable *draw, Bool firstDrawable )
 			if (! m_commandWindows[ i ]) continue;
 
 			// get command
+#if defined(GENONLINE) && RTS_ZEROHOUR
+			command = commandAt(i);
+#else
 			command = commandSet->getCommandButton(i);
+#endif
 
 			// add if present and can be used in a multi select
 			if( command && BitIsSet( command->getOptions(), OK_FOR_MULTI_SELECT ) == TRUE )
@@ -152,7 +200,11 @@ void ControlBar::addCommonCommands( Drawable *draw, Bool firstDrawable )
 			if (! m_commandWindows[ i ]) continue;
 
 			// get the command
+#if defined(GENONLINE) && RTS_ZEROHOUR
+			command = commandAt(i);
+#else
 			command = commandSet->getCommandButton(i);
+#endif
 
 			Bool attackMove = (command && command->getCommandType() == GUI_COMMAND_ATTACK_MOVE) ||
 												(m_commonCommands[ i ] && m_commonCommands[ i ]->getCommandType() == GUI_COMMAND_ATTACK_MOVE);
@@ -352,6 +404,11 @@ void ControlBar::updateContextMultiSelect()
 			command = (const CommandButton *)GadgetButtonGetData(win);
 			if( command == nullptr )
 				continue;
+
+#if defined(GENONLINE) && RTS_ZEROHOUR
+			if (isGuardButton(command) && PilotGuard::isPilot(obj))
+				continue;
+#endif
 
 			// can we do the command
 			CommandAvailability availability = getCommandAvailability( command, obj, win );
