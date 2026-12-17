@@ -17,6 +17,10 @@
 */
 
 #include "PreRTS.h"
+#if defined(GENONLINE) && RTS_ZEROHOUR
+#include "Common/Errors.h"
+#include <vector>
+#endif
 #include "GameLogic/Pathfinder/PathfindCell.h"
 #include "GameLogic/Pathfinder/PathfindZoneManager.h"
 #include "GameLogic/Pathfinder/ZoneBlock.h"
@@ -285,7 +289,23 @@ void ZoneBlock::flattenZones(zoneStorageType* zoneArray, zoneStorageType* zoneHi
 		zone2 = zoneHierarchical[zone1];
 		zoneArray[i] = zone2;
 	}
-#if 1
+#if defined(GENONLINE) && RTS_ZEROHOUR
+	// Track replacements by label so the second pass has the same order without repeated full scans.
+	std::vector<zoneStorageType> aliases(sizeOfZones);
+	for (i = 0; i < sizeOfZones; ++i) aliases[i] = i;
+	const auto lookup = [&](Int index) { return zoneRoot(aliases.data(), zoneArray[index], sizeOfZones); };
+	for (i = 0; i < sizeOfZones; ++i) {
+		const auto zone1 = lookup(i);
+		const auto zone2 = zoneHierarchical[i];
+		if (zone1 == zone2) continue;
+		const auto a = lookup(zone1);
+		const auto b = lookup(zone2);
+		const auto result = lookup(a < b ? a : b);
+		aliases[a] = result;
+		aliases[b] = result;
+	}
+	for (i = 0; i < sizeOfZones; ++i) zoneArray[i] = lookup(i);
+#else
 
 	for (i = 0; i < sizeOfZones; i++)
 	{
@@ -299,9 +319,38 @@ void ZoneBlock::flattenZones(zoneStorageType* zoneArray, zoneStorageType* zoneHi
 #endif
 }
 
+#if defined(GENONLINE) && RTS_ZEROHOUR
+zoneStorageType ZoneBlock::zoneRoot(zoneStorageType *parents, zoneStorageType id, zoneStorageType count)
+{
+	if (id >= count) throw ERROR_CORRUPT_FILE_FORMAT;
+	while (id != parents[id]) {
+		const auto next = parents[id];
+		if (next > id || parents[next] > next) throw ERROR_CORRUPT_FILE_FORMAT;
+		id = parents[id] = parents[next];
+	}
+	return id;
+}
+
+void ZoneBlock::joinZones(zoneStorageType *parents, zoneStorageType a, zoneStorageType b, zoneStorageType count)
+{
+	a = zoneRoot(parents, a, count);
+	b = zoneRoot(parents, b, count);
+	if (a < b) parents[b] = a;
+	else parents[a] = b;
+}
+#endif
+
 void ZoneBlock::applyZone(PathfindCell& targetCell, const PathfindCell& sourceCell, zoneStorageType* zoneEquivalency, Int sizeOfZE)
 {
 	DEBUG_ASSERTCRASH(sourceCell.getZone() != 0, ("Unset source zone."));
+#if defined(GENONLINE) && RTS_ZEROHOUR
+	if (sourceCell.getZone() >= static_cast<zoneStorageType>(sizeOfZE) ||
+	    targetCell.getZone() >= static_cast<zoneStorageType>(sizeOfZE))
+		throw ERROR_CORRUPT_FILE_FORMAT;
+	const auto src = zoneRoot(zoneEquivalency, sourceCell.getZone(), sizeOfZE);
+	if (!targetCell.getZone()) targetCell.setZone(src);
+	else joinZones(zoneEquivalency, src, targetCell.getZone(), sizeOfZE);
+#else
 	Int srcZone = zoneEquivalency[sourceCell.getZone()];
 	Int targetZone = zoneEquivalency[targetCell.getZone()];
 
@@ -315,6 +364,7 @@ void ZoneBlock::applyZone(PathfindCell& targetCell, const PathfindCell& sourceCe
 		return;    // already match.
 	}
 	resolveZones(srcZone, targetZone, zoneEquivalency, sizeOfZE);
+#endif
 }
 
 void ZoneBlock::applyBlockZone(PathfindCell& targetCell, const PathfindCell& sourceCell, zoneStorageType* zoneEquivalency, Int firstZone, Int sizeOfZE)

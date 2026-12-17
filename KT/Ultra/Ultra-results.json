@@ -1,0 +1,155 @@
+{
+  "ultra_sha256": "c405c8078435d04bbe2ab41f9de58d3f898c73f22b7d44d3bea9b8f538f422ef",
+  "control_sha256": "223507447db4632bd23e24bdffc9ce0a7f5c374baea2d88cd7900acb46fe2be2",
+  "render_tests": [
+    {
+      "preset": "HD 5K",
+      "renderer": "output=2560x1440 scene=5120x2880 shadow=8192 sun=1 aa=0 ao=0 driver=Direct3D 11",
+      "median_gpu_ms": 1.304,
+      "sample_seconds": 13.98,
+      "fps": 120.0,
+      "simulation": 120.0,
+      "median": 8.333,
+      "p95": 8.649,
+      "p99": 8.854,
+      "over33ms": 0,
+      "frames": 1678
+    },
+    {
+      "preset": "Ultra 4K",
+      "renderer": "KT-Ultra-2 output=2560x1440 scene=3840x2160 shadow=4096 sun=1 aa=0 ao=1 driver=Direct3D 11",
+      "median_gpu_ms": 2.376,
+      "sample_seconds": 13.28,
+      "fps": 119.92,
+      "simulation": 119.99,
+      "median": 8.317,
+      "p95": 8.859,
+      "p99": 9.132,
+      "over33ms": 0,
+      "frames": 1592
+    },
+    {
+      "preset": "Ultra 5K \u00b7 1",
+      "renderer": "KT-Ultra-2 output=2560x1440 scene=5120x2880 shadow=8192 sun=1 aa=0 ao=1 driver=Direct3D 11",
+      "median_gpu_ms": 3.147,
+      "sample_seconds": 58.98,
+      "fps": 114.68,
+      "simulation": 119.75,
+      "median": 8.348,
+      "p95": 15.255,
+      "p99": 16.265,
+      "over33ms": 2,
+      "frames": 6764
+    },
+    {
+      "preset": "Ultra 5K \u00b7 2",
+      "renderer": "KT-Ultra-2 output=2560x1440 scene=5120x2880 shadow=8192 sun=1 aa=0 ao=1 driver=Direct3D 11",
+      "median_gpu_ms": 3.045,
+      "sample_seconds": 59.0,
+      "fps": 119.7,
+      "simulation": 119.82,
+      "median": 8.331,
+      "p95": 8.801,
+      "p99": 9.071,
+      "over33ms": 2,
+      "frames": 7062
+    },
+    {
+      "preset": "Ultra 8K",
+      "renderer": "KT-Ultra-2 output=2560x1440 scene=7680x4320 shadow=8192 sun=1 aa=0 ao=1 driver=Direct3D 11",
+      "median_gpu_ms": 4.14,
+      "sample_seconds": 14.28,
+      "fps": 120.0,
+      "simulation": 120.07,
+      "median": 8.333,
+      "p95": 8.836,
+      "p99": 9.108,
+      "over33ms": 0,
+      "frames": 1713
+    },
+    {
+      "preset": "Ultra Native",
+      "renderer": "KT-Ultra-2 output=2560x1440 scene=2560x1440 shadow=4096 sun=1 aa=2 ao=1 driver=Direct3D 11",
+      "median_gpu_ms": 2.311,
+      "sample_seconds": 14.07,
+      "fps": 120.0,
+      "simulation": 120.0,
+      "median": 8.327,
+      "p95": 8.877,
+      "p99": 9.124,
+      "over33ms": 0,
+      "frames": 1688
+    }
+  ],
+  "captures": {
+    "HD": {
+      "renderer": "output=2560x1440 scene=5120x2880 shadow=8192 sun=1 aa=0 ao=0 driver=Direct3D 11",
+      "logic_tick": 465,
+      "sha256": "4d39667d8115311936437102245d7225874ba30ede8d652c0d86882c19b1ef92"
+    },
+    "Ultra": {
+      "renderer": "KT-Ultra-2 output=2560x1440 scene=5120x2880 shadow=8192 sun=1 aa=0 ao=1 driver=Direct3D 11",
+      "logic_tick": 465,
+      "sha256": "77ce577efda4191d3fb50acb24a85245b32cccb230d6c59aa09873ed396b1ff4"
+    },
+    "ShadowsOff": {
+      "renderer": "KT-Ultra-2 output=2560x1440 scene=5120x2880 shadow=8192 sun=1 aa=0 ao=0 driver=Direct3D 11",
+      "logic_tick": 465,
+      "sha256": "737eb95a3a0596d8dc295de6de835f5faeeddc4052b5e8b40a9ebcade87b0789"
+    }
+  },
+  "build_sources": {
+    "Core/Libraries/Source/WWVegas/WW3D2/Backend/BgfxBackend.cpp": "b1fc3aa050ec41dba6ebabae764d9f21b0e2a67a950f9bd209f868ebb50364e0",
+    "Core/Libraries/Source/WWVegas/WW3D2/shaders/fs_ssao.sc": "878abf90cccca5681c344b1c384c489537a6a3ed23a3da0fa948dd3a0579e81a",
+    "Core/Libraries/Source/WWVegas/WW3D2/shaders/fs_scene_depth.sc": "d0df7de75023a55b32188c7bf1931dd15c013c9c768835622dd57bea357ce41b",
+    "Core/Libraries/Source/WWVegas/WW3D2/shaders/fs_bloom_blur.sc": "4adb718ae38306b591bb8cac18309820766d970f2f8aeca4e0e52d65ef213022",
+    "Core/Libraries/Source/WWVegas/WW3D2/shaders/fs_scene_composite.sc": "07d7d94a443764489b235fdef7e634d12e8a03f78028312c8e245573299eec96",
+    "Core/Libraries/Source/WWVegas/WW3D2/shaders/fs_uber.sc": "7e0649ed0ba13bd23182edf20268cfda5f70937ac973c9f60d21664f26667cc8",
+    "Core/GameEngineDevice/Source/W3DDevice/GameClient/W3DTerrainTracks.cpp": "0bef374e6cdc489dc45ac781c9646542a914b44ecde231c1bbef4b0cf77d1681"
+  },
+  "check": {
+    "grass_window_xywh": [
+      435,
+      446,
+      465,
+      355
+    ],
+    "mean_absolute_vertical_difference_8bit_rgb_average": [
+      18.216,
+      13.142
+    ],
+    "building_window_xywh": [
+      1015,
+      452,
+      560,
+      390
+    ],
+    "contact_off_minus_on_channel_p95": 13.0
+  },
+  "menu_exit": 0,
+  "local_LAN": {
+    "host": {
+      "last_tick": 2790,
+      "renderer": "KT-Ultra-2 output=1920x1080 scene=3840x2160 shadow=4096 sun=1 aa=0 ao=1 driver=Direct3D 11",
+      "exit": 0
+    },
+    "guest": {
+      "last_tick": 2790,
+      "renderer": "KT-Ultra-2 output=1920x1080 scene=3840x2160 shadow=4096 sun=1 aa=0 ao=1 driver=Direct3D 11",
+      "exit": 0
+    }
+  },
+  "limitations": "Private preview on the same PC. Short muted, hidden-window Defcon 6 tests. Solo captures are taken separately from the benchmark. The LAN test checks match startup and progress. Separate PCs, physical display pacing, live controls and heavy battles remain unverified.",
+  "harbor_compact": {
+    "capture_run_fps": 38.64,
+    "capture_run_simulation": 113.54,
+    "sample_seconds": 34.73,
+    "highest_logged_tick": 4080,
+    "capture_tick": 467,
+    "adaptive_quality": "Effects lowered during run",
+    "disposition": "clean exit",
+    "renderer": "KT-Ultra-2 output=2560x1440 scene=5120x2880 shadow=8192 sun=1 aa=0 ao=1 driver=Direct3D 11",
+    "capture_sha256": "8311d32336d8d77287ca4fd7eaac6592b1240a7b02ad5a65eeb875cd2ee94afd",
+    "scope": "Solo load and capture only. Excluded from performance comparison."
+  }
+}

@@ -40,10 +40,10 @@ enum
 	// TheSuperHackers @info The original WWSync was 33 ms, ~30 fps, integer.
 	// Changing this will require tweaking all Drawable code that concerns the ww3d time step, including locomotion physics.
 #if defined(GENONLINE)
-	// GenOnline runs the logic at 60 Hz. Other builds keep the retail 30 Hz.
+	// This private build steps the simulation four times per retail frame.
 #endif
 #if defined(GENONLINE)
-	WWSyncPerSecond = 60,
+	WWSyncPerSecond = 120,
 #else
 	WWSyncPerSecond = 30,
 #endif

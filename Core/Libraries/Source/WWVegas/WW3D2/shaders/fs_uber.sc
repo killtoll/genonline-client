@@ -414,15 +414,19 @@ float sampleSunShadow(vec3 worldPos, vec3 nrm)
 		{
 			for (int dx = -1; dx <= 1; ++dx)
 			{
-				vec2 sampUV = cuv + vec2(float(dx), float(dy)) * texel;
-				vec2 texelCoord = sampUV * invTexel - 0.5;
+				// Rotated tent kernel with a consistent penumbra at both atlas sizes.
+                vec2 st = vec2(float(dx),float(dy));
+                vec2 disk = vec2(0.8944*st.x - 0.4472*st.y,0.4472*st.x + 0.8944*st.y);
+                vec2 sampUV = cuv + disk * max(1.15*texel,0.000223);
+                vec2 texelCoord = sampUV * invTexel - 0.5;
 				vec2 fracPart = fract(texelCoord);
 				vec2 baseUV = (floor(texelCoord) + 0.5) * texel;
 				float s00 = (curDepth <= texture2D(s_shadowMap, baseUV).x) ? 1.0 : 0.0;
 				float s10 = (curDepth <= texture2D(s_shadowMap, baseUV + vec2(texel, 0.0)).x) ? 1.0 : 0.0;
 				float s01 = (curDepth <= texture2D(s_shadowMap, baseUV + vec2(0.0, texel)).x) ? 1.0 : 0.0;
 				float s11 = (curDepth <= texture2D(s_shadowMap, baseUV + vec2(texel, texel)).x) ? 1.0 : 0.0;
-				lit += mix(mix(s00, s10, fracPart.x), mix(s01, s11, fracPart.x), fracPart.y);
+				float weight = (dx==0?1.5:0.75)*(dy==0?1.5:0.75);
+                lit += weight*mix(mix(s00, s10, fracPart.x), mix(s01, s11, fracPart.x), fracPart.y);
 			}
 		}
 	}
@@ -787,6 +791,78 @@ vec4 sampleAniso(sampler2D smp, vec2 uv)
 	return sum / taps;
 }
 
+// Continuous world-space grain avoids repeating seams at the terrain atlas boundaries.
+float ktHash(vec2 uv)
+{
+    vec3 k = fract(vec3(uv.x,uv.y,uv.x) * vec3(0.1031,0.11369,0.13787));
+    k += dot(k,k.yzx + 19.19);
+    return fract((k.x+k.y)*k.z);
+}
+float ktSoil(vec2 uv)
+{
+    vec2 k = floor(uv);
+    vec2 t = fract(uv);
+    t = t*t*(3.0-2.0*t);
+    return mix(mix(ktHash(k), ktHash(k+vec2(1.0,0.0)),t.x),
+               mix(ktHash(k+vec2(0.0,1.0)),ktHash(k+vec2(1.0,1.0)),t.x),t.y)-0.5;
+}
+// KT Ultra. Continuous variation in map coordinates keeps the pattern fixed as the camera moves.
+vec3 ktSurfaceGradient(vec3 pos, vec3 N, float height)
+{
+    vec3 px = dFdx(pos);
+    vec3 py = dFdy(pos);
+    vec3 r1 = cross(py, N);
+    vec3 r2 = cross(N, px);
+    float det = dot(px, r1);
+    vec3 slope = (r1 * dFdx(height) + r2 * dFdy(height)) * sign(det) / max(abs(det), 1e-6);
+    // Taper grazing surfaces and triangle edges to avoid bright speckles.
+    return slope * inversesqrt(1.0 + 7.0 * dot(slope, slope));
+}
+
+vec3 ktTerrain(vec3 albedo, vec3 soft, vec3 world, vec3 key)
+{
+    vec2 uv = world.xy;
+    vec2 q = vec2(0.8*uv.x + 0.6*uv.y, 0.8*uv.y - 0.6*uv.x);
+    float pixel = max(length(dFdx(uv)), length(dFdy(uv)));
+    float y = dot(soft, LUMA_WEIGHTS);
+    float green = smoothstep(-0.035, 0.087, soft.g - soft.r + 0.52*(soft.g - soft.b));
+    float earth = smoothstep(0.024,0.13,max(soft.r,soft.g)-soft.b);
+    float snow = smoothstep(0.64,0.88,y);
+    float organic = earth * (1.0-snow);
+    float grass = green * organic;
+    float soil = organic - grass;
+    float stone = (1.0-earth)*(1.0-snow);
+
+    // A long scale veining pattern and two rotated scales of clumps. No UVs displaced
+    // across the edges of the tile atlas, and no material changes to roads or the shroud.
+    float region = ktSoil(q * 0.019);
+    float bank = ktSoil(uv * 0.065 + region * 0.75);
+    float tuft = ktSoil(q * 0.31 + bank * 0.85);
+    vec2 brush = vec2(q.x * 1.47 + 0.39 * tuft, q.y * 0.49 + 0.2 * bank);
+    float fibers = ktSoil(brush) * (1.0 - smoothstep(0.22, 0.8, pixel));
+    float sand = ktSoil(uv*0.97 + 0.32*tuft) * (1.0 - smoothstep(0.37,1.04,pixel));
+    float drift = 0.53 * region + 0.31 * bank + 0.16 * tuft;
+    float mixAmt = (0.24 + 0.64*grass + 0.26*soil) * (1.0-smoothstep(0.49,1.6,pixel));
+    vec3 color = mix(albedo, soft, mixAmt);
+    // Preserve broad dry/green regions, remove the uniform brown cast on vegetation.
+    color *= vec3(1.0, 1.0, 1.0) + grass * vec3(-0.083, 0.116, 0.041)
+            + soil*vec3(0.035,0.029,0.016) + stone*vec3(-0.012,0.004,0.037);
+    color += grass * vec3(0.10, 0.040,-0.038) * (bank - region);
+    color *= 1.0 + grass*(0.37*drift + 0.104*tuft + 0.098*fibers)
+                 + soil*(0.29*drift + 0.07*tuft + 0.061*sand)
+                 + stone*(0.16*drift + 0.089*tuft + 0.036*sand)
+                 + snow*(0.065*region + 0.018*tuft);
+    // Reconstruct relief on the fly. World-space slopes avoid screen-space embossing.
+    float h = grass*(0.34*tuft+0.092*fibers+0.55*bank)
+            + soil*(0.21*tuft+0.044*sand+0.42*bank)
+            + stone*(0.31*tuft+0.062*sand+0.45*bank) + snow*0.10*bank;
+    vec3 up = vec3(0.0,0.0,1.0);
+    vec3 grade = ktSurfaceGradient(world,up,h);
+    float relief = dot(normalize(up - grade) - up, key);
+    color *= 1.0 + 0.54*relief;
+    return max(vec3_splat(0.0),color);
+}
+
 void main()
 {
 	vec4 diffuse = v_color0;
@@ -814,6 +890,27 @@ void main()
 		vec4 blendTex = texture2D(s_tex1, (u_texProjected.y > 0.5) ? stage1UV : v_texcoord1);
 		float blendAlpha = diffuse.a;
 		vec3 blended = mix(baseTex.rgb, blendTex.rgb, blendAlpha);
+        vec3 ktSoft = blended;
+#if !GGC_UBER_STAGE0_ARRAY
+        // Low pass across a fraction of a ground unit. Derivatives follow the terrain
+        // rotation and zoom. Cap to the tile gutter to prevent cross-atlas bleed.
+        vec2 uvA = (u_texProjected.x>0.5) ? stage0UV : baseStage0UV;
+        vec2 uvB = (u_texProjected.y>0.5) ? stage1UV : v_texcoord1;
+        float spx = max(length(dFdx(v_worldPos.xy)),0.0001);
+        float spy = max(length(dFdy(v_worldPos.xy)),0.0001);
+        vec2 ax = clamp(dFdx(uvA)*min(0.39/spx,4.0),-0.00045,0.00045);
+        vec2 ay = clamp(dFdy(uvA)*min(0.39/spy,4.0),-0.00045,0.00045);
+        vec2 bx = clamp(dFdx(uvB)*min(0.39/spx,4.0),-0.00045,0.00045);
+        vec2 by = clamp(dFdy(uvB)*min(0.39/spy,4.0),-0.00045,0.00045);
+        vec3 ca = (texture2D(s_tex0,uvA+ax).rgb + texture2D(s_tex0,uvA-ax).rgb
+                 + texture2D(s_tex0,uvA+ay).rgb + texture2D(s_tex0,uvA-ay).rgb)*0.25;
+        vec3 cb = (texture2D(s_tex1,uvB+bx).rgb + texture2D(s_tex1,uvB-bx).rgb
+                 + texture2D(s_tex1,uvB+by).rgb + texture2D(s_tex1,uvB-by).rgb)*0.25;
+        ktSoft = mix(blended,mix(ca,cb,blendAlpha),0.84);
+#endif
+        vec3 ktSun = u_lightDirs[0].xyz;
+        ktSun = dot(ktSun,ktSun)>0.001 ? normalize(ktSun) : vec3(0.436,0.218,0.873);
+        blended = ktTerrain(blended,ktSoft,v_worldPos,ktSun);
 		vec4 result = vec4(blended * diffuse.rgb, 1.0);
 
 		if (!alphaTestPass(result.a, u_atestParams.x, u_atestParams.y))
@@ -864,6 +961,37 @@ void main()
 	}
 
 	vec4 tex0 = GGC_SAMPLE_STAGE0_ANISO(stage0UV);
+#if !GGC_UBER_STAGE0_ARRAY
+    // KT Ultra. Restore local edge contrast in magnified opaque model art.
+    // Read this model's true texel size. Preserve alpha, cutouts, UI and team masks.
+    if(u_sunShadowReceive.x > 0.5 && u_atestParams.y < 0.5 && u_cloudParams.w < 0.5 &&
+       u_projectedDecalMode.x < 0.5 && u_texcoordSelect.z < 0.5 && u_legacyPixelShaderMode.x < 0.5 &&
+       u_texcoordSelect2.w < 0.5 && u_dramaDim.w > -0.5)
+    {
+        vec2 dim = max(vec2(1.0,1.0),vec2(textureSize(s_tex0,0)));
+        vec2 dx = dFdx(stage0UV);
+        vec2 dy = dFdy(stage0UV);
+        vec2 px = vec2(0.89,0.89)/dim;
+        float major = max(length(dx*dim),length(dy*dim));
+        float zoom = 1.0-smoothstep(0.54,1.18,major);
+        if(zoom>0.005)
+        {
+            vec3 a = texture2DGrad(s_tex0,stage0UV+vec2(px.x,0.0),dx,dy).rgb;
+            vec3 b = texture2DGrad(s_tex0,stage0UV-vec2(px.x,0.0),dx,dy).rgb;
+            vec3 c = texture2DGrad(s_tex0,stage0UV+vec2(0.0,px.y),dx,dy).rgb;
+            vec3 d = texture2DGrad(s_tex0,stage0UV-vec2(0.0,px.y),dx,dy).rgb;
+            vec3 hi = max(max(a,b),max(c,d));
+            vec3 lo = min(min(a,b),min(c,d));
+            float span = dot(hi-lo,LUMA_WEIGHTS);
+            float edge = smoothstep(0.028,0.20,span) * (1.0-0.52*smoothstep(0.40,0.80,span));
+            vec3 residual = tex0.rgb - 0.25*(a+b+c+d);
+            vec3 pad = vec3_splat(0.012+0.018*edge);
+            vec3 crisp = clamp(tex0.rgb + residual*0.84,min(tex0.rgb,lo)-pad,max(tex0.rgb,hi)+pad);
+            tex0.rgb = mix(tex0.rgb,clamp(crisp,0.0,1.0),zoom*edge);
+        }
+    }
+#endif
+
 	vec4 tex1 = texture2D(s_tex1, stage1UV);
 	vec4 tex2 = texture2D(s_tex2, v_stage2UV);
 	vec2 stage3UV = v_texcoord0;
@@ -945,7 +1073,21 @@ void main()
 			water.a = tex0.a * tex3.a;
 			water.rgb += (tex1.rgb * tex2.rgb + tex3.rgb) * diffuse.a;
 		}
-		gl_FragColor = water;
+		// Preserve the authored water flow, shoreline alpha and player visibility.
+        // Modulate existing, illuminated water only. No added emission in darkness.
+        if (u_legacyPixelShaderMode.x < 1.5 ||
+            (u_legacyPixelShaderMode.x > 2.5 && u_legacyPixelShaderMode.x < 3.5))
+        {
+            vec2 coord = v_worldPos.xy;
+            float waterPixel = max(length(dFdx(coord)),length(dFdy(coord)));
+            float ripple = ktSoil(vec2(0.108*coord.x+0.087*coord.y,0.52*coord.y) + 0.39*tex1.rg);
+            float swell = ktSoil(coord * 0.042 + 0.21*tex2.rg);
+            float wave = (1.0-smoothstep(0.44,1.72,waterPixel))*ripple;
+            float crest = smoothstep(0.10,0.40,wave + 0.33*swell);
+            vec3 wet=mix(vec3(0.922,0.991,1.027),vec3(1.083,1.116,1.133),crest);
+            water.rgb *= wet * (1.0 + 0.061*swell+0.047*wave);
+        }
+        gl_FragColor = water;
 		return;
 	}
 
@@ -1349,7 +1491,9 @@ void main()
 		float sceneDepth = texture2D(s_sceneDepth, sceneUV).x;
 		float particleDepth = gl_FragCoord.z;
 		float softFade = clamp((sceneDepth - particleDepth) * u_softParticleParams.y, 0.0, 1.0);
-		current.a *= softFade;
+		// Keep transparency art visible while softening the edge where a
+        // dust or smoke sprite would otherwise meet the ground in a hard line.
+        current.a *= 0.68 + 0.32*smoothstep(0.0,1.0,softFade);
 		if (current.a <= 0.003)
 		{
 			discard;
@@ -1393,7 +1537,44 @@ void main()
 		// bias, which keeps the object from self-shadowing. Objects do NOT fall through to coarser
 		// cascades (allowFallthrough=false): the binary fall-through decision snaps a wall between
 		// light and dark across cascades as the camera zooms; walls use their containing cascade only.
-		current.rgb *= sunShadowFactor(v_worldPos, v_normal);
+		        // KT Ultra. Shade only opaque world receivers. In particular this path
+        // cannot touch the HUD, projected marks, billboards or additive effects.
+#if !GGC_UBER_STAGE0_ARRAY
+        if (u_atestParams.y < 0.5 && u_projectedDecalMode.x < 0.5 && current.a > 0.94 && dot(v_normal,v_normal)>0.001)
+        {
+            vec3 normal = normalize(v_normal);
+            vec3 eye = u_eyePos.xyz - v_worldPos;
+            eye *= inversesqrt(max(dot(eye,eye),1e-6));
+            vec3 key = u_lightDirs[0].xyz;
+            key = dot(key,key)>0.001 ? normalize(key) : vec3(0.436,0.218,0.873);
+            vec3 halfDir = key+eye;
+            halfDir *= inversesqrt(max(1e-6,dot(halfDir,halfDir)));
+            float paint = dot(tex0.rgb,LUMA_WEIGHTS);
+            float chroma = max(max(tex0.r,tex0.g),tex0.b)-min(min(tex0.r,tex0.g),tex0.b);
+            float neutral = 1.0-smoothstep(0.04,0.30,chroma);
+            float finish = mix(0.18,0.90,neutral)*smoothstep(0.03,0.23,paint);
+            float matte = 1.0-finish;
+            float fade = 1.0-smoothstep(0.010,0.028,max(length(dFdx(stage0UV)),length(dFdy(stage0UV))));
+            // UV-locked microrelief and fine joints follow moving geometry.
+            float joint = ktSoil(stage0UV*vec2(350.0,180.0));
+            vec3 gradient = ktSurfaceGradient(v_worldPos,normal,0.265*paint + 0.013*joint);
+            vec3 bumped = normalize(normal-gradient*fade);
+            float diff = max(0.0,dot(bumped,key));
+            float edge = pow(max(0.0,1.0-abs(dot(bumped,eye))),3.4);
+            float hdot = clamp(dot(bumped,halfDir),0.0,1.0);
+            float gloss = pow(hdot,14.0+44.0*finish)*diff;
+            vec3 lambert = mix(vec3(0.925,0.991,1.105),vec3(1.054,1.039,1.011),diff);
+            float relief = diff - max(0.0,dot(normal,key));
+            vec3 body = current.rgb * lambert * (1.012 + 0.56*relief + 0.05*matte*joint*fade);
+            float top = clamp(normal.z*0.5+0.5,0.0,1.0);
+            vec3 sky = vec3(0.59,0.77,1.0)*(0.008 + 0.049*edge)*(0.28+0.72*top);
+            vec3 shine = vec3(1.0,0.941,0.825)*gloss*(0.028+0.134*finish);
+            float visible = smoothstep(0.008,0.105,dot(current.rgb,LUMA_WEIGHTS));
+            current.rgb = mix(current.rgb,body+(sky+shine)*max(vec3_splat(0.0),1.0-body),visible);
+        }
+#endif
+
+        current.rgb *= sunShadowFactor(v_worldPos, v_normal);
 	}
 
 	// Grayscale output for disabled button state. Matches the D3D8 path

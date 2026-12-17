@@ -1,110 +1,39 @@
-[![GitHub Release](https://img.shields.io/github/v/release/TheSuperHackers/GeneralsGameCode?include_prereleases&sort=date&display_name=tag&style=flat&label=Release)](https://github.com/TheSuperHackers/GeneralsGameCode/releases)
-![GitHub milestone details](https://img.shields.io/github/milestones/progress-percent/TheSuperHackers/GeneralsGameCode/3)
-![GitHub milestone details](https://img.shields.io/github/milestones/progress-percent/TheSuperHackers/GeneralsGameCode/1)
-![GitHub milestone details](https://img.shields.io/github/milestones/progress-percent/TheSuperHackers/GeneralsGameCode/4)
-![GitHub milestone details](https://img.shields.io/github/milestones/progress-percent/TheSuperHackers/GeneralsGameCode/5)
-![GitHub milestone details](https://img.shields.io/github/milestones/progress-percent/TheSuperHackers/GeneralsGameCode/6)
+# KT Ultra HD
 
-[![GitHub issues by-label](https://img.shields.io/github/issues/TheSuperHackers/GeneralsGameCode/bug?style=flat&label=Bug%20Issues&labelColor=%23c4c4c4&color=%23424242)](https://github.com/TheSuperHackers/GeneralsGameCode/issues?q=label%3ABug)
-[![GitHub issues by-label](https://img.shields.io/github/issues/TheSuperHackers/GeneralsGameCode/enhancement?style=flat&label=Enhancement%20Issues&labelColor=%23c4c4c4&color=%23424242)](https://github.com/TheSuperHackers/GeneralsGameCode/issues?q=label%3AEnhancement)
-[![GitHub issues by-label](https://img.shields.io/github/issues/TheSuperHackers/GeneralsGameCode/major?style=flat&label=Major%20Issues&labelColor=%23c4c4c4&color=%23424242)](https://github.com/TheSuperHackers/GeneralsGameCode/issues?q=label%3AMajor)
-[![GitHub issues by-label](https://img.shields.io/github/issues/TheSuperHackers/GeneralsGameCode/critical?style=flat&label=Critical%20Issues&labelColor=%23c4c4c4&color=%23424242)](https://github.com/TheSuperHackers/GeneralsGameCode/issues?q=label%3ACritical)
-[![GitHub issues by-label](https://img.shields.io/github/issues/TheSuperHackers/GeneralsGameCode/blocker?style=flat&label=Blocker%20Issues&labelColor=%23c4c4c4&color=%23424242)](https://github.com/TheSuperHackers/GeneralsGameCode/issues?q=label%3ABlocker)
+**64-bit Windows · 120 Hz simulation · up to 8K scene rendering**
 
-# Welcome to the Generals Game Code Project
+This is a separate build for skirmishes and private LAN games. It runs the game simulation at 120 updates per second and lets you draw the world at a higher resolution than the screen. The menus and buttons stay at your usual size.
 
-GeneralsGameCode is a community-driven project aimed at fixing and improving the classic RTS game, *Command &
-Conquer: Generals* and its expansion *Zero Hour*. This repository contains the source code for both games, with a
-primary focus on *Zero Hour*.
+[Download the full preview and source](https://github.com/killtoll/genonline-client/archive/refs/heads/kt/client-64bit-120hz-8k.zip) · [Test results](KT/Ultra/Ultra-results.json) · [Build notes](KT/Ultra/BUILD.md)
 
-Additionally, there is a complementary project repository for fixing and improving game data and assets such as
-INI scripts, GUI, AI, maps, models, textures, audio, localization. You can find it
-[here](https://github.com/TheSuperHackers/GeneralsGamePatch/) and contribute to it as well.
+## Getting started
 
-## Project Overview
+You’ll need your own installed copy of Zero Hour, 64-bit Windows, a Direct3D 11 graphics card and Python 3 with the Windows `py` launcher. Use the full download above. The smaller ZIP files inside it are just parts of the setup.
 
-The game was originally developed using Visual Studio 6 and C++98. We've updated the code to be compatible with Visual
-Studio 2022 and C++20.
+1. Extract the download to a short, writable path such as `C:\KT`. Keep it separate from your game folder.
+2. Open `KT\Ultra` and run **Prepare.cmd**. It checks the archives, builds the data pack from the included source and verifies nine client files. This runs locally. A folder named **Ready** holds the result.
+3. Close any other running copy of the game. Open **Ready** and run **KT Launcher Ultra HD.exe**.
+4. Start with **4K** and **Contact shadows**. Try **Defcon 6** for a quick skirmish. Use **Compare** to move between screenshots of the same scene.
 
-The initial goal of this project is to fix critical bugs and implement improvements while maintaining compatibility with
-the original *Generals* version 1.08 and *Zero Hour* version 1.04. Once we can break retail compatibility, more fixes
-and features will be possible to implement.
+If the launcher greys out a size, choose a smaller one. **Native** uses the screen resolution with 2× anti-aliasing. For private LAN play, everyone needs this same build and their own game installation. Public matchmaking is unsupported.
 
-## Current Focus and Future Plans
+## What changed
 
-Here's an overview of our current focus and future plans
+The 64-bit build gives the game more room for large maps. The timing changes let it run more simulation steps per second. The graphics changes add surface detail to terrain and buildings, soften shadow edges and help smoke blend into the ground. The renderer uses the game’s original models and textures.
 
-- **Modernizing the Codebase**: Transitioning to modern C++ standards and refactoring old code.
-- **Critical Bug Fixes**: Fixing game-breaking issues (e.g., fullscreen crash).
-- **Minor Bug Fixes**: Addressing minor bugs (e.g., UI issues, graphical glitches).
-- **Cross-Platform Support**: Adding support for more platforms (e.g., Linux, macOS).
-- **Engine Improvements**: Enhancing the game engine to improve performance and stability.
-- **Client-Side Features**: Enhancing the game's client with features such as an improved replay viewer and UI updates.
-- **Multiplayer Improvements**: Implementing a new game server and an upgraded matchmaking lobby.
-- **Tooling Improvements**: Developing new or improving existing tools for modding and game development.
-- **Community-Driven Improvements**: Once the community grows, we plan to incorporate more features, updates, and
-  changes based on player feedback.
+On a 2560 × 1440 desktop the 8K option draws a 7680 × 4320 scene and scales it down. The interface stays at 2560 × 1440. The launcher also includes the larger **Harbor Compact** map by KT.
 
-## Running the Game
+## What was tested
 
-To run *Generals* or *Zero Hour* using this project, you need to have the original *Command & Conquer: Generals and Zero Hour* game
-installed. The easiest way to get it is through *Command & Conquer The Ultimate Collection*
-on [Steam](https://store.steampowered.com/bundle/39394). Once the game is ready, download the latest version of the
-project from [GitHub Releases](https://github.com/TheSuperHackers/GeneralsGameCode/releases), extract the necessary 
-files, and follow the instructions in the [Wiki](https://github.com/TheSuperHackers/GeneralsGameCode/wiki).
+| Run | Result |
+| --- | --- |
+| Defcon 6 at 8K internal resolution | 120 fps and 120.07 simulation updates per second over 14.28 seconds |
+| Two 5K runs of about a minute each | 114.68 and 119.70 fps |
+| Two LAN clients on the same PC at 4K | Both reached tick 2,790 and closed cleanly |
+| Harbor Compact at 5K | The map loaded and the game reduced effects as the load increased |
 
+The solo tests ran in muted, hidden windows. Large battles, a physical 8K display and LAN play across different PCs still need testing. The numbers describe those runs. Your hardware and the size of the battle will affect performance.
 
-## Joining the Community
+[How the package was prepared](KT/Ultra/BUILD.md) · [Checksums](KT/Ultra/SHA256SUMS) · [Launcher source](KT/Ultra/KTLauncherUltra.cs)
 
-You can chat and discuss the development of the project on our [Discord channel](https://www.community-outpost.com/discord) to get the latest updates,
-report bugs, and contribute to the project!
-
-## Building the Game Yourself
-
-We provide support for building the project on Windows and Linux. For detailed build instructions, check the
-[Wiki](https://github.com/TheSuperHackers/GeneralsGameCode/wiki/build_guides), which includes guides for VS6, VS2022,
-Docker, CLion, and links to forks supporting additional versions.
-
-### Quick Start
-
-**Windows (Visual Studio 2022)**
-```bash
-cmake --preset win32
-cmake --build build/win32 --config Release
-```
-
-**Linux (via Docker)**
-```bash
-./scripts/docker-build.sh              # Build using Docker
-./scripts/docker-install.sh --detect # Install to your game
-```
-
-### Dependency management
-
-The repository uses a vcpkg manifest (`vcpkg.json`). Dependency versions come from the `builtin-baseline` commit
-recorded there, with per-port `overrides` when a specific version is required. Update the baseline to pick up new
-versions. GitHub Actions consumes these ports through a vcpkg binary cache backed by a NuGet feed on GitHub
-Packages, keyed by vcpkg's own ABI hashes, so the first CI build warms the feed and subsequent builds pull prebuilt
-binaries instead of re-compiling everything. Pull requests from forks restore from the feed but cannot write to it.
-
-### Profiling
-
-Tracy profiling is supported in the CMake presets `win32-profile`, `win32-vcpkg-profile` and `mingw-w64-i686-profile`.
-Use `tracy-profiler.exe` from [Tracy v0.13.1](https://github.com/wolfpld/tracy/releases/tag/v0.13.1).
-If you get an error when using Tracy, try removing `dbghelp.dll` from the game binary directory.
-
-## Contributing
-
-We welcome contributions to the project! If you’re interested in contributing, you need to have knowledge of C++. Join
-the developer chat on Discord for more information on how to get started. Please make sure to read our
-[Contributing Guidelines](CONTRIBUTING.md) before submitting a pull request. You can also check out 
-the [Wiki](https://github.com/TheSuperHackers/GeneralsGameCode/wiki) for more detailed documentation.
-
-
-## License & Legal Disclaimer
-
-EA has not endorsed and does not support this product. All trademarks are the property of their respective owners.
-
-This project is licensed under the [GPL-3.0 License](https://www.gnu.org/licenses/gpl-3.0.html), which allows you to
-freely modify and distribute the source code under the terms of this license. Please see [LICENSE.md](LICENSE.md) 
-for details.
+This is a modified preview by [killtoll](https://github.com/killtoll) based on [Generals Online 2026.12.5 RC2](https://github.com/killtoll/genonline-client/tree/21d106202e349137c1db3522160d7499300471ac). The [game fixes](https://github.com/killtoll/genonline-client/tree/kt/all-fixes) are on a separate branch. [License and additional terms](LICENSE.md) · [Original project notes](https://github.com/killtoll/genonline-client/blob/21d106202e349137c1db3522160d7499300471ac/README.md)

@@ -10,20 +10,20 @@ namespace AdaptiveQualityTuning
 
 	struct Values
 	{
-		double budgetMs = 1000.0 / 60.0;		// frame budget: 60 fps
-		double overFrameMs = 15.0;			// a frame missed its deadline when it took longer than this, or than the period of a lower fps cap
+		double budgetMs = 1000.0 / 120.0;		// frame budget at 120 fps
+		double overFrameMs = 9.0;			// a frame missed its deadline when it took longer than this, or than the period of a lower fps cap
 		double stepDownOverFraction = 0.10;	// step down when this share of frames is over ...
 		int stepDownOverSeconds = 3;			// ... for this many counted seconds in a row
-		double stepDownP50Ms = 13.3;			// or when the median frame cost is above this ...
+		double stepDownP50Ms = 8.5;			// or when the median frame cost is above this ...
 		int stepDownP50Seconds = 2;			// ... for this many counted seconds in a row
 		double cooldownSeconds = 3.0;		// wait after any step
 		double stepUpOverFraction = 0.02;	// step up needs fewer than this share of frames over ...
-		double stepUpP95Ms = 12.5;			// ... and p95 plus the saving of the level below this ...
+		double stepUpP95Ms = 7.5;			// ... and p95 plus the saving of the level below this ...
 		double stepUpSeconds = 15.0;			// ... for this many counted seconds
 		double stepUpMaxSeconds = 120.0;		// the bounce guard doubles the wait up to this
 		double bounceSeconds = 60.0;			// a step down this soon after a step up is a bounce
 		double stepUpAfterUpSeconds = 30.0;	// counted seconds measured at the new level before another step up
-		double stepUpUnlearnedP95Ms = 10.0;	// p95 limit for a step up when the saving of the level was never learned
+		double stepUpUnlearnedP95Ms = 6.5;	// p95 limit for a step up when the saving of the level was never learned
 		double maxSavingMs = 20.0;
 		double minUsefulSavingMs = 0.3;		// a level that saved less than this is skipped on the way down
 		double warmupSeconds = 10.0;			// seconds at the start of a match that do not count
@@ -39,7 +39,7 @@ namespace AdaptiveQualityTuning
 		return v;
 	}
 
-	// the target period of a frame: the fps cap but never chasing more than 60 fps, and never faster than a synced display, fpsCap 0 is uncapped
+	// the target period of a frame: the fps cap but allowing for jitter at 120 fps, and never faster than a synced display, fpsCap 0 is uncapped
 	inline double frameDeadlineMs(int fpsCap, double refreshMs, bool presentSynced)
 	{
 		const double period = fpsCap > 0 ? 1000.0 / fpsCap : 0.0;

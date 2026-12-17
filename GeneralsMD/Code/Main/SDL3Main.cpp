@@ -348,7 +348,7 @@ int main(int argc, char **argv)
 		windowFlags |= SDL_WINDOW_HIDDEN;
 	}
 #endif
-	if (wantHeadless)
+	if (wantHeadless || std::getenv("KT_VALIDATE_VIDEO"))
 	{
 		windowFlags |= SDL_WINDOW_HIDDEN;
 	}
@@ -424,7 +424,7 @@ int main(int argc, char **argv)
 		SDL_SetWindowFullscreen(TheSDL3Window, true);
 		SDL_SyncWindow(TheSDL3Window);
 	}
-	else if (!wantHeadless)
+	else if (!wantHeadless && !std::getenv("KT_VALIDATE_VIDEO"))
 	{
 		// TheSuperHackers @bugfix bobtista 15/08/2026 Raise the window so it becomes the key window.
 		// A window created by a process that is not already frontmost does not reliably become key on
@@ -485,6 +485,10 @@ int main(int argc, char **argv)
 	// second client instance. Multi-instance builds and command-line flags claim
 	// a free instance slot inside initialize() instead of failing.
 	Int result = 0;
+	if (std::getenv("KT_VALIDATE_VIDEO") && std::getenv("KT_TEST_PEER")) {
+		rts::ClientInstance::setMultiInstance(TRUE);
+		rts::ClientInstance::skipPrimaryInstance();
+	}
 	if (rts::ClientInstance::initialize())
 	{
 		GGC_TRACE("calling GameMain");

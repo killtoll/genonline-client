@@ -1,4 +1,6 @@
 #include "GameNetwork/GenOnline/GenOnlineClientFile.h"
+#include <cstdlib>
+#include <cstdio>
 #if defined(_WIN32)
 #include <windows.h>
 #include <shlobj.h>
@@ -163,6 +165,12 @@ void SetRootFolderOverride(const std::wstring& folder)
 
 std::wstring RootFolder()
 {
+	#if defined(_WIN32)
+	wchar_t module[MAX_PATH] = {};
+	const DWORD length = GetModuleFileNameW(nullptr, module, MAX_PATH);
+	if (length && length < MAX_PATH)
+		return (std::filesystem::path(module).parent_path() / "LocalSettings").wstring();
+#endif
 	if (!RootFolderOverride().empty())
 	{
 		return RootFolderOverride();

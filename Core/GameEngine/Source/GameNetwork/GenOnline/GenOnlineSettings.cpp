@@ -732,13 +732,13 @@ void GenOnlineSettings::Load(void)
 		m_bDebugMode = false;
 		m_bStatsExport = false;
 		m_Render_LimitFramerate = true;
-		m_Render_FramerateLimit_FPSVal = 60;
+		m_Render_FramerateLimit_FPSVal = 120;
 		m_Render_AdaptiveQuality = true;
 		m_Render_SuperweaponEffects = false;
 		m_Render_SunShadows = false;
 		m_Render_Fxaa = false;
 		m_Render_Sharpen = false;
-		m_Render_VSync = GenOnlineClientOptions::VSyncDefault;
+		m_Render_VSync = false;
 		m_Render_Backend = "d3d9ex";
 		m_Render_FullscreenMode = "borderless";
 		m_Chat_LifeSeconds = 30;

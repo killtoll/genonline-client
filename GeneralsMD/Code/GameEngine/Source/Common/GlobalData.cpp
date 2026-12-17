@@ -31,6 +31,8 @@
 
 // INCLUDES ///////////////////////////////////////////////////////////////////////////////////////
 #include "PreRTS.h"	// This must go first in EVERY cpp file in the GameEngine
+#include <cstdlib>
+#include <cstdio>
 
 #ifdef _UNIX
 #include <filesystem>
@@ -1516,6 +1518,15 @@ static Bool isValidUserDataLeafName(const AsciiString& name)
 
 AsciiString GlobalData::BuildUserDataPath()
 {
+	#if defined(_WIN32)
+	char app[MAX_PATH] = {};
+	const DWORD length = GetModuleFileNameA(nullptr, app, MAX_PATH);
+	if (length && length < MAX_PATH) {
+		std::string dir = (std::filesystem::path(app).parent_path() / "Profile").string();
+		dir += "\\";
+		return AsciiString(dir.c_str());
+	}
+#endif
 #ifdef _UNIX
 	// GenOnline @feature bobtista 28/04/2026 Non-Windows user data
 	// directory. Adapted from fbraz3/GeneralsX (Bender 01/04/2026).

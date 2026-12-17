@@ -449,6 +449,8 @@ void LanLobbyMenuInit( WindowLayout *layout, void *userData )
 
 	// Choose an IP address, then initialize the LAN singleton
 	UnsignedInt IP = TheGlobalData->m_defaultIP;
+	if (std::getenv("KT_VALIDATE_VIDEO") && std::getenv("KT_TEST_PEER"))
+		IP = std::strcmp(std::getenv("KT_TEST_PEER"),"host") == 0 ? 0x7f000001u : 0x7f000002u;
 	IPEnumeration IPs;
 	const WideChar* IPSource;
 	if (!IP)

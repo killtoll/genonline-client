@@ -43,6 +43,9 @@
 #include "GameClient/View.h"
 #include "GameLogic/GameLogic.h"
 #include "GameNetwork/LANAPICallbacks.h"
+#include "GameNetwork/LANAPI.h"
+#include "GameNetwork/LANGameInfo.h"
+#include "GameClient/MapUtil.h"
 #include "GameNetwork/NetworkInterface.h"
 #if defined(RTS_HAS_MODERN_MEDIA)
 #include "OpenALAudioDevice/MediaBackend.h"
@@ -126,6 +129,94 @@ void SDL3GameEngine::reset()
 	GameEngine::reset();
 }
 
+static void ktLobbyShortcut()
+{
+	if (!std::getenv("KT_OPEN_LAN") || !TheShell) return;
+	const char *test = std::getenv("KT_VALIDATE_VIDEO") ? std::getenv("KT_TEST_PEER") : nullptr;
+	static int phase = 0;
+	static Uint64 next = SDL_GetTicks() + 2500;
+	const Uint64 now = SDL_GetTicks();
+	if (now < next) return;
+	const auto logStage = [](const char *label) {
+		if (const char *path = std::getenv("KT_VIDEO_LOG")) {
+			if (FILE *fp = std::fopen(path,"a")) {
+				std::fprintf(fp,"lobby\t%s\n",label); std::fclose(fp);
+			}
+		}
+	};
+	if (phase == 0) {
+		if (!TheShell->isShellActive()) return;
+		phase = 1;
+		next = now + 2000;
+		TheShell->push("Menus/LanLobbyMenu.wnd");
+		logStage("network-open");
+		return;
+	}
+	if (!test || !TheLAN || phase >= 7) return;
+	const bool host = std::strcmp(test,"host") == 0;
+	const UnsignedInt local = host ? 0x7f000001u : 0x7f000002u;
+	if (TheLAN->GetLocalIP() != local) return;
+	if (phase == 1) {
+		TheLAN->RequestSetName(host ? L"KT Host" : L"KT Guest");
+		logStage(host ? "local-host" : "local-guest");
+		phase = 2;
+		next = now + (host ? 1000 : 6500);
+		return;
+	}
+	if (phase == 2) {
+		phase = 3;
+		next = now + 2200;
+		if (host) {
+			TheLAN->RequestGameCreate(L"Harbor test", FALSE);
+			logStage("host-request");
+		} else {
+			auto *game = TheLAN->LookupGameByHost(0x7f000001u);
+			if (game) {
+				TheLAN->RequestGameJoin(game, 0x7f000001u);
+				logStage("join-discovered");
+			} else {
+				TheLAN->RequestGameJoinDirectConnect(0x7f000001u);
+				logStage("join-direct");
+			}
+		}
+		return;
+	}
+	auto *game = TheLAN->GetMyGame();
+	if (!game) return;
+	if (phase == 3 && host) {
+		AsciiString target = TheMapCache->getUserMapDir();
+		target.concat("\\The World by KT - Harbor Compact\\The World by KT - Harbor Compact.map");
+		if (std::getenv("KT_TEST_DEFCON")) target = "Maps\\Defcon6\\Defcon6.map";
+        const auto *md = TheMapCache->findMap(target);
+		if (!md) { logStage("missing-map");phase=7;return; }
+		game->setMap(target);
+		game->setMapCRC(md->m_CRC);
+		game->setMapSize(md->m_filesize);
+		game->getSlot(0)->setMapAvailability(true);
+		game->adjustSlotsForMap();
+		TheLAN->RequestGameOptions(GenerateGameOptionsString(),true);
+		logStage(std::getenv("KT_TEST_DEFCON") ? "defcon-selected" : "harbor-selected");
+		phase=4;
+		return;
+	}
+	if (phase == 3 && !host) {logStage("joined");phase=4;}
+	if (!game->getSlot(0)->isHuman() || !game->getSlot(1)->isHuman()) return;
+	if (phase==4) { logStage("two-human-slots");phase=5;next=now+1800;return; }
+	if (phase==5 && !host && game->getSlot(1)->hasMap()) {
+		TheLAN->RequestAccept();
+		logStage("guest-ready");phase=6;
+		return;
+	}
+	if (phase==5 && host && game->getSlot(1)->isAccepted() && game->getSlot(1)->hasMap()) {
+		logStage("host-start");phase=6;
+		TheLAN->RequestGameStartTimer(3);
+		return;
+	}
+	if (phase==6 && TheGameLogic && TheGameLogic->getGameMode()==GAME_LAN && TheGameLogic->getFrame()>3) {
+		logStage("lan-match-running");phase=7;
+	}
+}
+
 void SDL3GameEngine::update()
 {
 	pollSDL3Events();
@@ -133,6 +224,18 @@ void SDL3GameEngine::update()
 	rebuildLayoutsWhenIdle();  // here and not in the event pump: the score screen and load screen pump events inside their own loops
 #endif
 	GameEngine::update();
+	ktLobbyShortcut();
+	if (const char* path = std::getenv("KT_VIDEO_LOG")) {
+		static unsigned previous = 0;
+		const unsigned frame = TheGameLogic ? TheGameLogic->getFrame() : 0;
+		if (frame != previous && (frame == 1 || frame % 30 == 0)) {
+			previous = frame;
+			if (FILE* fp = std::fopen(path, "a")) {
+				std::fprintf(fp, "tick\t%u\t%s\n", frame, TheGlobalData->m_mapName.str());
+				std::fclose(fp);
+			}
+		}
+	}
 
 	// TheSuperHackers @bugfix bobtista 13/07/2026 Idle while minimized like the Win32 engine did
 	// when iconic, instead of simulating and rendering at full speed in the background. Multiplayer

@@ -41,7 +41,7 @@
 #include "GameLogic/GameLogic.h"
 
 
-static const UnsignedShort lobbyPort = 8086; ///< This is the UDP port used by all LANAPI communication
+static const UnsignedShort lobbyPort = 18086; ///< This is the UDP port used by all LANAPI communication
 
 AsciiString GetMessageTypeString(UnsignedInt type);
 
@@ -93,6 +93,11 @@ LANAPI::LANAPI() : m_transport(nullptr)
 	m_isInLANMenu = TRUE;
 	m_currentGame = nullptr;
 	m_broadcastAddr = INADDR_BROADCAST;
+	if (std::getenv("KT_VALIDATE_VIDEO") && std::getenv("KT_TEST_PEER")) {
+		const bool host = std::strcmp(std::getenv("KT_TEST_PEER"),"host") == 0;
+		m_localIP = host ? 0x7f000001u : 0x7f000002u;
+		m_broadcastAddr = host ? 0x7f000002u : 0x7f000001u;
+	}
 	m_directConnectRemoteIP = 0;
 	m_actionTimeout = 5000; // ms
 	m_lastUpdate = 0;
@@ -197,6 +202,11 @@ void LANAPI::reset()
 
 void LANAPI::sendMessage(LANMessage *msg, UnsignedInt ip /* = 0 */)
 {
+	if (std::getenv("KT_VALIDATE_VIDEO") && std::getenv("KT_TEST_PEER")) {
+		if (ip && ip != m_broadcastAddr) return;
+		m_transport->queueSend(m_broadcastAddr, lobbyPort, (unsigned char*)msg, sizeof(LANMessage));
+		return;
+	}
 	if (ip != 0)
 	{
 		m_transport->queueSend(ip, lobbyPort, (unsigned char *)msg, sizeof(LANMessage) /*, 0, 0 */);

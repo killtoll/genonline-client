@@ -769,6 +769,9 @@ void TerrainTracksRenderObjClassSystem::update()
 			endPointUV=&mod->m_edges[index].endPointUV[0];
 			iDiff=(float)(iTime-mod->m_edges[index].timeAdded);
 			iDiff = 1.0f - iDiff/(Real)m_maxTankTrackFadeDelay;
+            // Lift the middle of the fade, retaining the original expiry frame.
+            if (iDiff > 0.0f && iDiff < 1.0f)
+                iDiff *= 1.0f + 0.48f * (1.0f - iDiff);
 			if (iDiff < 0.0)
 				iDiff=0.0f;
 			if (mod->m_edges[index].alpha>0.0f) {

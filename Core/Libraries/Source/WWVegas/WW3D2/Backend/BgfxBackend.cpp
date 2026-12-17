@@ -2808,8 +2808,10 @@ static void GetSSAOParams(float * params)
 #ifdef RTS_ZEROHOUR
     float bridge[4];
     GGC_GetBgfxSSAOParams(bridge);
-    params[0] = bridge[1]; // radius
-    params[1] = bridge[2]; // intensity
+    // World units relative to ten-unit terrain cells. Bias is a distance, not NDC.
+    params[0] = 12.5f * bridge[1];
+    params[1] = 1.23f * bridge[2];
+    params[2] = 0.12f;
 #endif
 }
 
@@ -2858,8 +2860,28 @@ static int GetSceneMsaaSamples()
 // TheSuperHackers @feature bobtista 15/06/2026 Internal render-scale (supersampling)
 // for the 3D scene framebuffer. Env GGC_BGFX_RENDER_SCALE overrides the INI value.
 // Clamped to [1.0, 2.0].
+static unsigned KTDesiredWidth()
+{
+    static const unsigned value = []() -> unsigned {
+        const char *arg = std::getenv("KT_HD_SCENE");
+        const int n = arg ? std::atoi(arg) : 0;
+        return (n == 3840 || n == 5120 || n == 7680) ? (unsigned)n : 0u;
+    }();
+    return value;
+}
+
 static float GetSceneRenderScale()
 {
+    if (KTDesiredWidth() && g_device.width > 0 && g_device.height > 0)
+    {
+        // Keep the swap chain and HUD at desktop resolution. Never downscale the native view.
+        const float width = (float)g_device.width, height = (float)g_device.height;
+        const auto* caps = bgfx::getCaps();
+        const float edge = fminf(8192.f, caps ? (float)caps->limits.maxTextureSize : 4096.f);
+        const float pixelLimit = sqrtf(33177600.f / (width * height));
+        const float bound = fminf(fminf(edge / width, edge / height), pixelLimit);
+        return fmaxf(1.f, fminf(fminf((float)KTDesiredWidth() / width, 3.f), bound));
+    }
     float scale = 1.0f;
     const char * env = GgcFlags::StringValue(GgcFlag_BgfxRenderScale);
     if (env != nullptr)
@@ -3781,7 +3803,7 @@ static bool CreateSceneFramebuffer()
     // TheSuperHackers @feature bobtista 15/06/2026 True MSAA on the 3D scene: the
     // scene color/depth are multisampled and bgfx auto-resolves the color when the
     // composite samples it. RGBA16F (HDR) and MSAA combine. 0 = no MSAA.
-    const int msaaSamples = GetSceneMsaaSamples();
+    const int msaaSamples = (KTDesiredWidth() && renderScale > 1.01f) ? 0 : GetSceneMsaaSamples();
     uint64_t msaaRtFlag = BGFX_TEXTURE_RT;
     if (msaaSamples >= 8) { msaaRtFlag = BGFX_TEXTURE_RT_MSAA_X8; }
     else if (msaaSamples >= 4) { msaaRtFlag = BGFX_TEXTURE_RT_MSAA_X4; }
@@ -3863,7 +3885,7 @@ static bool CreateSceneFramebuffer()
         g_device.bloomHeight = bloomH;
     }
 
-    // TheSuperHackers @feature bobtista 15/06/2026 Full-res SSAO targets (raw +
+    // KT Ultra. AO runs at presentation resolution, reading the finer depth buffer (raw +
     // blurred). Only allocated when SSAO is enabled; the AO is multiplied over the
     // scene in the composite.
     if (IsBgfxSSAOEnabled())
@@ -3871,13 +3893,13 @@ static bool CreateSceneFramebuffer()
         const uint64_t aoFlags = BGFX_TEXTURE_RT
             | BGFX_SAMPLER_U_CLAMP
             | BGFX_SAMPLER_V_CLAMP;
-        g_device.ssaoTex = bgfx::createTexture2D(w, h, false, 1, bgfx::TextureFormat::RGBA8, aoFlags);
+        g_device.ssaoTex = bgfx::createTexture2D(cw, ch, false, 1, bgfx::TextureFormat::RGBA8, aoFlags);
         if (bgfx::isValid(g_device.ssaoTex))
         {
             g_device.ssaoFB = bgfx::createFrameBuffer(1, &g_device.ssaoTex, false);
             bgfx::setName(g_device.ssaoTex, "ssaoRGBA8");
         }
-        g_device.ssaoBlurTex = bgfx::createTexture2D(w, h, false, 1, bgfx::TextureFormat::RGBA8, aoFlags);
+        g_device.ssaoBlurTex = bgfx::createTexture2D(cw, ch, false, 1, bgfx::TextureFormat::RGBA8, aoFlags);
         if (bgfx::isValid(g_device.ssaoBlurTex))
         {
             g_device.ssaoBlurFB = bgfx::createFrameBuffer(1, &g_device.ssaoBlurTex, false);
@@ -3943,7 +3965,9 @@ static bool CreateSceneFramebuffer()
         // TheSuperHackers @feature bobtista 17/06/2026 4096 atlas (2048 per cascade tile) halves the
         // shadow texel size for crisp shadows when zoomed in; affordable now that the caster set is
         // kept tight (only casters whose shadow reaches the view). One 4096 R32F + D24S8 ~= 96MB.
-        const uint16_t shadowSize = 4096;
+        const auto* shadowCaps = bgfx::getCaps();
+        const bool largeAtlas = KTDesiredWidth() >= 5120 && shadowCaps && shadowCaps->limits.maxTextureSize >= 8192;
+        const uint16_t shadowSize = largeAtlas ? 8192 : 4096;
         const uint64_t shadowColorFlags = BGFX_TEXTURE_RT
             | BGFX_SAMPLER_POINT
             | BGFX_SAMPLER_U_CLAMP
@@ -4067,6 +4091,16 @@ static bool CreateSceneFramebuffer()
     }
 
     WWDEBUG_SAY(("[BgfxBackend] Scene framebuffer created %dx%d.", w, h));
+    if (const char *report = std::getenv("KT_HD_REPORT"))
+    {
+        if (auto *log = std::fopen(report, "a"))
+        {
+            std::fprintf(log,"KT-Ultra-2 output=%ux%u scene=%ux%u shadow=%u sun=%d aa=%d ao=%d driver=%s\n",
+                (unsigned)cw,(unsigned)ch,(unsigned)w,(unsigned)h,(unsigned)g_device.shadowMapSize,
+                IsBgfxShadowMapEnabled()?1:0,msaaSamples,(IsBgfxSSAOEnabled() && bgfx::isValid(g_device.ssaoFB) && bgfx::isValid(g_device.ssaoBlurFB) && bgfx::isValid(g_device.sceneReadableDepth))?1:0,bgfx::getRendererName(bgfx::getRendererType()));
+            std::fclose(log);
+        }
+    }
     return true;
 }
 
@@ -4132,8 +4166,8 @@ static void SubmitSSAO()
 
     float identity[16];
     IdentityMatrix(identity);
-    const uint16_t w = g_device.sceneRenderWidth > 0 ? g_device.sceneRenderWidth : static_cast<uint16_t>(g_device.width);
-    const uint16_t h = g_device.sceneRenderHeight > 0 ? g_device.sceneRenderHeight : static_cast<uint16_t>(g_device.height);
+    const uint16_t w = static_cast<uint16_t>(g_device.width);
+    const uint16_t h = static_cast<uint16_t>(g_device.height);
     const uint64_t sampleFlags = BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP;
     const uint64_t fullscreenState = BGFX_STATE_WRITE_RGB
         | BGFX_STATE_WRITE_A
@@ -4147,7 +4181,7 @@ static void SubmitSSAO()
     bgfx::setViewTransform(kBgfxSsaoView, identity, identity);
     bgfx::setViewRect(kBgfxSsaoView, 0, 0, w, h);
     bgfx::setViewClear(kBgfxSsaoView, BGFX_CLEAR_NONE, 0, 1.0f, 0);
-    bgfx::setTexture(1, g_uniforms.sSceneDepth, g_device.sceneReadableDepth, sampleFlags);
+    bgfx::setTexture(1, g_uniforms.sSceneDepth, g_device.sceneReadableDepth, sampleFlags | BGFX_SAMPLER_MIN_POINT | BGFX_SAMPLER_MAG_POINT);
     bgfx::setUniform(g_uniforms.uSsaoInvProj, invProj);
     bgfx::setUniform(g_uniforms.uSsaoProj, g_frame.cameraProj);
     bgfx::setUniform(g_uniforms.uSsaoParams, ssaoParams);
@@ -4156,7 +4190,7 @@ static void SubmitSSAO()
     bgfx::setState(fullscreenState);
     bgfx::submit(kBgfxSsaoView, g_device.ssaoProgram);
 
-    const float dirH[4] = { 1.0f / static_cast<float>(w), 0.0f, 0.0f, 0.0f };
+    const float dirH[4] = { 1.0f / static_cast<float>(w), 0.0f, 1.0f, 0.0f };
     bgfx::setViewTransform(kBgfxSsaoBlurHView, identity, identity);
     bgfx::setViewRect(kBgfxSsaoBlurHView, 0, 0, w, h);
     bgfx::setViewClear(kBgfxSsaoBlurHView, BGFX_CLEAR_NONE, 0, 1.0f, 0);
@@ -4167,7 +4201,7 @@ static void SubmitSSAO()
     bgfx::setState(fullscreenState);
     bgfx::submit(kBgfxSsaoBlurHView, g_device.bloomBlurProgram);
 
-    const float dirV[4] = { 0.0f, 1.0f / static_cast<float>(h), 0.0f, 0.0f };
+    const float dirV[4] = { 0.0f, 1.0f / static_cast<float>(h), 1.0f, 0.0f };
     bgfx::setViewTransform(kBgfxSsaoBlurVView, identity, identity);
     bgfx::setViewRect(kBgfxSsaoBlurVView, 0, 0, w, h);
     bgfx::setViewClear(kBgfxSsaoBlurVView, BGFX_CLEAR_NONE, 0, 1.0f, 0);
@@ -4294,7 +4328,7 @@ static void SubmitSceneComposite()
         1.0f / texW,
         1.0f / texH,
         RenderTargetOriginIsBottomLeft() ? 1.0f : 0.0f,
-        0.0f
+        texW / fmaxf(1.0f, (float)g_device.width)
     };
     if (bgfx::isValid(g_uniforms.uPostParams))
     {
@@ -4335,7 +4369,10 @@ static void SubmitSceneComposite()
         g_stats.textureBinds++;
     }
     const float hdrEnabled = IsBgfxHdrEnabled() ? 1.0f : 0.0f;
-    const bool ssaoApply = IsBgfxSSAOEnabled() && bgfx::isValid(g_device.ssaoTex);
+    const bool ssaoApply = IsBgfxSSAOEnabled() && bgfx::isValid(g_device.ssaoTex)
+        && bgfx::isValid(g_device.ssaoFB) && bgfx::isValid(g_device.ssaoBlurFB)
+        && bgfx::isValid(g_device.sceneReadableDepth) && bgfx::isValid(g_device.ssaoProgram)
+        && bgfx::isValid(g_device.bloomBlurProgram) && bgfx::isValid(g_uniforms.sSceneDepth);
     const float hdrParams[4] = { hdrEnabled, ssaoApply ? 1.0f : 0.0f, 0.0f, 0.0f };
     if (bgfx::isValid(g_uniforms.uHdrParams))
     {
@@ -6855,7 +6892,7 @@ void BgfxBackend::End_Scene(bool /*flip_frame*/)
     }
 
 #if defined(SAGE_USE_SDL3)
-    if (!g_device.mainWindowShown && g_device.window != nullptr)
+    if (!g_device.mainWindowShown && g_device.window != nullptr && !std::getenv("KT_VALIDATE_VIDEO"))
     {
         SDL_ShowWindow(static_cast<SDL_Window *>(static_cast<void *>(g_device.window)));
         g_device.mainWindowShown = true;
@@ -9665,6 +9702,12 @@ static void BindSoftParticleDepth(bool enable)
     float params[4];
     GetSoftParticleParams(params);
 
+    // Reuse AO's readable depth only when it exists. The UI and opaque
+    // ground marks are excluded by the sorted particle filter at both call sites.
+    if (enable && IsBgfxSSAOEnabled()) {
+        params[0] = 1.0f;
+        params[1] = 420.0f;
+    }
     if (!enable || params[1] <= 0.0f)
     {
         params[0] = 0.0f;
@@ -9677,8 +9720,8 @@ static void BindSoftParticleDepth(bool enable)
         && bgfx::isValid(g_uniforms.sSceneDepth))
     {
         params[0] = 1.0f;
-        params[2] = 1.0f / static_cast<float>(g_device.width);
-        params[3] = 1.0f / static_cast<float>(g_device.height);
+        params[2] = 1.0f / static_cast<float>(g_device.sceneRenderWidth ? g_device.sceneRenderWidth : g_device.width);
+        params[3] = 1.0f / static_cast<float>(g_device.sceneRenderHeight ? g_device.sceneRenderHeight : g_device.height);
         bgfx::setTexture(kBgfxSceneDepthSamplerStage, g_uniforms.sSceneDepth,
                          g_device.sceneReadableDepth,
                          BGFX_SAMPLER_POINT | BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP);

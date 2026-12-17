@@ -17,12 +17,19 @@
 */
 
 #include "PreRTS.h"
+#include <cstdlib>
+#include <cstdio>
 #include "GameLogic/Pathfinder/PathfindCell.h"
 #include "GameLogic/Pathfinder/PathfindConstants.h"
 #include "GameLogic/Pathfinder/PathfindLayer.h"
 #include "GameLogic/Pathfinder/PathfindZoneManager.h"
 #include "GameLogic/Pathfinder/ZoneBlock.h"
 #include "GameLogic/TerrainLogic.h"
+#if defined(GENONLINE) && RTS_ZEROHOUR
+#include "Common/Errors.h"
+#include "Common/MapReaderWriterInfo.h"
+#include <vector>
+#endif
 
 PathfindZoneManager::PathfindZoneManager() : m_maxZone(0),
 m_nextFrameToCalculateZones(0),
@@ -90,12 +97,17 @@ void PathfindZoneManager::allocateZones()
 	}
 	freeZones();
 
+#if defined(GENONLINE) && RTS_ZEROHOUR
+	if (m_maxZone > MAX_MAP_AREA + LAYER_LAST + 2u) throw ERROR_CORRUPT_FILE_FORMAT;
+	m_zonesAllocated = m_maxZone + 1;
+#else
 	if (m_zonesAllocated == 0) {
 		m_zonesAllocated = INITIAL_ZONES;
 	}
 	while (m_zonesAllocated <= m_maxZone) {
 		m_zonesAllocated *= 2;
 	}
+#endif
 	DEBUG_LOG(("Allocating zone tables of size %d", m_zonesAllocated));
 	// pool[]ify
 	m_groundCliffZones = MSGNEW("PathfindZoneInfo") zoneStorageType[m_zonesAllocated];
@@ -169,12 +181,27 @@ void PathfindZoneManager::calculateZones( PathfindCell **map, PathfindLayer laye
 #endif
 
 	m_maxZone = 1;	// we start using zone 0 as a flag.
+#if defined(GENONLINE) && RTS_ZEROHOUR
+	Int i, j;
+	const Int width = globalBounds.hi.x + 1;
+	const Int height = globalBounds.hi.y + 1;
+	if (globalBounds.lo.x || globalBounds.lo.y || width <= 0 || height <= 0 ||
+	    width > MAX_MAP_DIMENSION || height > MAX_MAP_DIMENSION || width > MAX_MAP_AREA / height)
+		throw ERROR_CORRUPT_FILE_FORMAT;
+	const UnsignedInt cellCount = width * height;
+	std::vector<zoneStorageType> scratch;
+	scratch.reserve(1 + ((width + ZONE_BLOCK_SIZE - 1) / ZONE_BLOCK_SIZE) *
+	                    ((height + ZONE_BLOCK_SIZE - 1) / ZONE_BLOCK_SIZE));
+	scratch.push_back(0);
+	zoneStorageType *zoneEquivalency = scratch.data();
+#else
 	const Int maxZones=24000;
 	zoneStorageType zoneEquivalency[maxZones];
 	Int i, j;
 	for (i=0; i<maxZones; i++) {
 		zoneEquivalency[i] = i;
 	}
+#endif
 	for (i=0; i<=LAYER_LAST; i++) {
 		layers[i].setZone(0);
 	}
@@ -214,6 +241,16 @@ void PathfindZoneManager::calculateZones( PathfindCell **map, PathfindLayer laye
 						}
 					}
 					if (cell->getZone()==0) {
+#if defined(GENONLINE) && RTS_ZEROHOUR
+						if (m_maxZone > cellCount) throw ERROR_CORRUPT_FILE_FORMAT;
+						if (scratch.size() == scratch.capacity()) {
+							const size_t cap = static_cast<size_t>(cellCount) + 1;
+							const size_t next = scratch.size() * 2;
+							scratch.reserve(next < cap ? next : cap);
+						}
+						scratch.push_back(m_maxZone);
+						zoneEquivalency = scratch.data();
+#endif
 						cell->setZone(m_maxZone);
 						m_maxZone++;
 #if RTS_GENERALS && RETAIL_COMPATIBLE_PATHFINDING
@@ -234,9 +271,14 @@ void PathfindZoneManager::calculateZones( PathfindCell **map, PathfindLayer laye
 
 	Int totalZones = m_maxZone;
 
+
 	// Collapse the zones into a 1,2,3... sequence, removing collapsed zones.
 	m_maxZone = 1;
+#if defined(GENONLINE) && RTS_ZEROHOUR
+	std::vector<zoneStorageType> collapsedZones(totalZones);
+#else
 	Int collapsedZones[maxZones];
+#endif
 	collapsedZones[0] = 0;
 	for (i=1; i<totalZones; i++) {
 		Int zone = zoneEquivalency[i];
@@ -315,7 +357,11 @@ void PathfindZoneManager::calculateZones( PathfindCell **map, PathfindLayer laye
 			if ( (r_thisCell.getConnectLayer() > LAYER_GROUND) &&
 				(r_thisCell.getType() == PathfindCell::CELL_CLEAR) ) {
 				PathfindLayer *layer = layers + r_thisCell.getConnectLayer();
+#if defined(GENONLINE) && RTS_ZEROHOUR
+				ZoneBlock::joinZones(m_hierarchicalZones, r_thisCell.getZone(), layer->getZone(), m_maxZone);
+#else
 				ZoneBlock::resolveZones(r_thisCell.getZone(), layer->getZone(), m_hierarchicalZones, m_maxZone);
+#endif
 			}
 
 			if ( i > globalBounds.lo.x && r_thisCell.getZone() != map[i-1][j].getZone() ) {
@@ -427,6 +473,14 @@ void PathfindZoneManager::calculateZones( PathfindCell **map, PathfindLayer laye
 		}
 	}
 
+#if defined(GENONLINE) && RTS_ZEROHOUR
+	// Preserve the lowest representative before the existing locomotor table pass.
+	for (auto *parents : {m_hierarchicalZones, m_groundCliffZones, m_groundWaterZones,
+	                     m_groundRubbleZones, m_terrainZones, m_crusherZones}) {
+		for (zoneStorageType id = 1; id < m_maxZone; ++id)
+			parents[id] = ZoneBlock::zoneRoot(parents, id, m_maxZone);
+	}
+#endif
 	//FLATTEN HIERARCHICAL ZONES
 	for (i=1; i<m_maxZone; i++) {
 		Int zone = m_hierarchicalZones[i];

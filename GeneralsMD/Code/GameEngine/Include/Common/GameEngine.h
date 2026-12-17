@@ -84,6 +84,8 @@ public:
 	// buttons. (Feel free to add buttons as appropriate to the OSDisplayButtonType enum).
 	// This function will return the button pressed to close the dialog.
 	virtual OSDisplayButtonType displayWarningBox(AsciiString p, AsciiString m, UnsignedInt buttonFlags, UnsignedInt otherFlags) { return OSDBT_ERROR; }
+	// Read-only. The logic update alone owns and consumes this time.
+	Real getPresentationRemainder() const { return m_logicTimeAccumulator; }
 	virtual Bool isActive() {return m_isActive;}	///< returns whether app has OS focus.
 	virtual void setIsActive(Bool isActive) { m_isActive = isActive; };
 #if defined(GENONLINE)

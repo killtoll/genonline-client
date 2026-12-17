@@ -713,7 +713,10 @@ void GameEngine::init()
 
 		TheSubsystemList->postProcessLoadAll();
 
-		TheFramePacer->setFramesPerSecondLimit(TheGlobalData->m_framesPerSecondLimit);
+		// Independent 120 FPS client. Resolve offline defaults as well as LAN settings.
+		TheWritableGlobalData->m_framesPerSecondLimit = 120;
+		TheWritableGlobalData->m_useFpsLimit = TRUE;
+		TheFramePacer->setFramesPerSecondLimit(120);
 
 		TheAudio->setOn(TheGlobalData->m_audioOn && TheGlobalData->m_musicOn, AudioAffect_Music);
 		TheAudio->setOn(TheGlobalData->m_audioOn && TheGlobalData->m_soundsOn, AudioAffect_Sound);
@@ -928,7 +931,17 @@ Bool GameEngine::canUpdateRegularGameLogic(UnsignedInt logicTimeQueryFlags)
 		{
 			const Real targetFrameTime = 1.0f / logicTimeScaleFps;
 			const Real owed = TheFramePacer->getUpdateTime() - targetFrameTime;
-			m_logicTimeAccumulator = owed >= targetFrameTime ? std::min(owed, targetFrameTime * (catchUpFrames - 1)) : 0.0f;
+            if (TheNetwork == nullptr && TheGameLogic->getGameMode() == GAME_SKIRMISH &&
+                !useFastMode && logicTimeScaleFps == LOGICFRAMES_PER_SECOND && maxRenderFps == logicTimeScaleFps)
+            {
+                // Retain the partial tick after a slow draw and pay back any early frame.
+                const Real limit = targetFrameTime * (catchUpFrames - 1);
+                m_logicTimeAccumulator = std::clamp(m_logicTimeAccumulator + owed, -targetFrameTime, limit);
+            }
+            else
+            {
+                m_logicTimeAccumulator = owed >= targetFrameTime ? std::min(owed, targetFrameTime * (catchUpFrames - 1)) : 0.0f;
+            }
 		}
 #endif
 		// Logic time scale is uncapped or larger equal Render FPS. Update straight away.
@@ -999,7 +1012,14 @@ Int GameEngine::getCatchUpFrames() const
 	{
 		return 1;
 	}
-	return AdaptiveQuality::get().catchUpFrames();
+	if (TheNetwork == nullptr && TheGameLogic->getGameMode() == GAME_SKIRMISH &&
+        TheFramePacer->getActualLogicTimeScaleFps(FramePacer::IgnoreFrozenTime) == LOGICFRAMES_PER_SECOND &&
+        TheFramePacer->getActualFramesPerSecondLimit() == LOGICFRAMES_PER_SECOND)
+    {
+        // An offline draw may account for at most one retail frame of elapsed time.
+        return LOGICFRAMES_PER_BASEFRAME;
+    }
+    return AdaptiveQuality::get().catchUpFrames();
 }
 
 #endif
@@ -1120,7 +1140,9 @@ void GameEngine::update()
 				if (i >= 2)
 				{
 					const double logicMs = (double)(AdaptiveQuality::now() - aqLogicStart) * 1000.0 / (double)s_catchUpFrequency.QuadPart;
-					if (logicMs >= AdaptiveQuality::get().catchUpBudgetMs())
+					const double budget = TheNetwork == nullptr && TheGameLogic->getGameMode() == GAME_SKIRMISH && catchUpFrames == LOGICFRAMES_PER_BASEFRAME
+                        ? 1.5 * MSEC_PER_LOGICFRAME_REAL : AdaptiveQuality::get().catchUpBudgetMs();
+                    if (logicMs >= budget)
 					{
 						break;
 					}

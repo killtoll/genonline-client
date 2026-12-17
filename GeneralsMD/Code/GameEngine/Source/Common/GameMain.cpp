@@ -40,14 +40,20 @@
 /**
  * This is the entry point for the game system.
  */
+#include "KtLocalLoad.inc"
+
 Int GameMain()
 {
+	stageLog("initializing","private local skirmish");
 	int exitcode = 0;
 	// initialize the game engine using factory function
 	TheFramePacer = new FramePacer();
 	TheFramePacer->enableFramesPerSecondLimit(TRUE);
 	TheGameEngine = CreateGameEngine();
 	TheGameEngine->init();
+	stageLog("engine-ready","");
+	if (ktStartMap()) exitcode=startOfflineSkirmish();
+	else
 
 #if defined(GENONLINE)
 	// GenOnline @feature arcticdolphin 21/11/2026 -exportStats also records live games, only a headless run without a replay is an error
@@ -84,6 +90,7 @@ Int GameMain()
 	IcuLoader::unload();
 #endif
 
+	stageLog("shutdown-complete",exitcode==0?"ok":"failed");
 	return exitcode;
 }
 

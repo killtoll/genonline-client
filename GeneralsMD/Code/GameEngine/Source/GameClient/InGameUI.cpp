@@ -8227,14 +8227,14 @@ void InGameUI::drawGameTime()
 	Int hours = gameSeconds / 60 / 60;
 	Int minutes = (gameSeconds / 60) % 60;
 	Int seconds = gameSeconds % 60;
-	Int frame = currentFrame % 30;
+	Int frame = currentFrame % LOGICFRAMES_PER_SECOND;
 
     UnicodeString gameTimeString;
     gameTimeString.format(L"%2.2d:%2.2d:%2.2d", hours, minutes, seconds);
     m_gameTimeString->setText(gameTimeString);
 
 	UnicodeString gameTimeFrameString;
-    gameTimeFrameString.format(L".%2.2d", frame);
+    gameTimeFrameString.format(L".%3.3d", frame);
     m_gameTimeFrameString->setText(gameTimeFrameString);
 
 	// TheSuperHackers @info this implicitly offsets the game timer from the right instead of left of the screen

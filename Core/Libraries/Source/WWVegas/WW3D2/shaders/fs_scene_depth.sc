@@ -7,5 +7,5 @@ $input v_sceneDepth
 
 void main()
 {
-	gl_FragColor = vec4(v_sceneDepth.x, v_sceneDepth.x, v_sceneDepth.x, 1.0);
+	gl_FragColor = vec4(gl_FragCoord.z, gl_FragCoord.z, gl_FragCoord.z, 1.0); // use raster depth, not perspective-interpolated z/w
 }

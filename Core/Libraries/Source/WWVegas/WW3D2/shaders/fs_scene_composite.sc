@@ -67,6 +67,14 @@ vec3 tonemapHighlights(vec3 x)
 void main()
 {
 	vec4 color = texture2D(s_tex0, v_texcoord0);
+    float ktScale = max(1.0,u_postTexelSize.w);
+    if (ktScale > 2.015 || (ktScale > 1.015 && ktScale < 1.985))
+    {
+        // Four linear taps cover a 3 by 3 footprint at 3x. An aligned 2x needs only the center tap.
+        vec2 ktStep = u_postTexelSize.xy * (ktScale > 2.015 ? (ktScale-1.0)/3.0 : (ktScale-1.0)*0.59);
+        color = 0.25*(texture2D(s_tex0,v_texcoord0+ktStep)+texture2D(s_tex0,v_texcoord0-ktStep)
+                    +texture2D(s_tex0,v_texcoord0+vec2(ktStep.x,-ktStep.y))+texture2D(s_tex0,v_texcoord0+vec2(-ktStep.x,ktStep.y)));
+    }
 	vec3 rawColor = color.rgb;
 
 	// Chromatic aberration: split the red/blue channels along the radial direction,
@@ -77,12 +85,6 @@ void main()
 		vec2 caOffset = (v_texcoord0 - vec2(0.5, 0.5)) * (u_postFx2Params.y * CHROMA_OFFSET_SCALE);
 		color.r = texture2D(s_tex0, v_texcoord0 + caOffset).r;
 		color.b = texture2D(s_tex0, v_texcoord0 - caOffset).b;
-	}
-
-	// SSAO: darken the scene by the ambient-occlusion factor (u_hdrParams.y = apply).
-	if (u_hdrParams.y > 0.5)
-	{
-		color.rgb *= texture2D(s_ssao, v_texcoord0).r;
 	}
 
 	// u_postParams.x = sharpen amount, y = saturation, z = contrast,
@@ -128,10 +130,27 @@ void main()
 		vec3 e = texture2D(s_tex0, v_texcoord0 + vec2( u_postTexelSize.x, 0.0)).rgb;
 		vec3 w = texture2D(s_tex0, v_texcoord0 + vec2(-u_postTexelSize.x, 0.0)).rgb;
 		vec3 blur = (n + s + e + w + color.rgb) * 0.2;
-		color.rgb = color.rgb + (color.rgb - blur) * u_postParams.x;
+		vec3 low = min(min(n,s),min(e,w));
+        vec3 high = max(max(n,s),max(e,w));
+        vec3 envelope = max(high-low,vec3_splat(0.0));
+        float edge = max(envelope.x,max(envelope.y,envelope.z));
+        float gain = u_postParams.x * mix(1.30,0.75,smoothstep(0.06,0.38,edge));
+        vec3 proposed = clamp(color.rgb+(color.rgb-blur)*gain,low-vec3_splat(0.007),high+vec3_splat(0.007));
+        color.rgb = mix(color.rgb,proposed,smoothstep(0.019,0.082,edge));
 	}
 
-	float luma = dot(color.rgb, LUMA_WEIGHTS);
+		// SSAO: darken the scene by the ambient-occlusion factor (u_hdrParams.y = apply).
+	if (u_hdrParams.y > 0.5)
+	{
+		color.rgb *= texture2D(s_ssao, v_texcoord0).r;
+	}
+
+    // A gentle toe and cooler skylight lift dark roof and vehicle edges. Pure black
+    // stays black so hidden areas and unlit surfaces never gain a visible tint.
+    float ktY = dot(color.rgb, LUMA_WEIGHTS);
+    float mid = max(0.0,ktY * (1.0 - ktY));
+    color.rgb += mid * mix(vec3(0.028,0.081,0.134),vec3(0.081,0.046,0.021),smoothstep(0.19,0.65,ktY));
+    float luma = dot(color.rgb, LUMA_WEIGHTS);
 	color.rgb = mix(vec3(luma, luma, luma), color.rgb, u_postParams.y);
 	color.rgb = (color.rgb - vec3(0.5, 0.5, 0.5)) * u_postParams.z + vec3(0.5, 0.5, 0.5);
 

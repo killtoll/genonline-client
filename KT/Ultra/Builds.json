@@ -1,0 +1,14 @@
+{
+  "genonline_zerohour.exe": {
+    "original": "c405c8078435d04bbe2ab41f9de58d3f898c73f22b7d44d3bea9b8f538f422ef",
+    "distribution": "f2c08e0066dedf0aea550afd574b141d2f526eb8b3ec4a2236c10223d73d2aa9",
+    "text_section": "48d5126734c4c734493e907c6a1e3c7e0f2fc5f9fb912a6226be2b3c9bfeb819",
+    "diagnostic_paths": 227
+  },
+  "CrashReportHandler.exe": {
+    "original": "d217dd7f6c7872a27d0d9b97ce77b168614dd70fb3385baac14b1a82e1c329a8",
+    "distribution": "6024839d237281f47e286b4e295e35e6df72b6498408ad9856118cfe7088743a",
+    "text_section": "b9a9ad3ba514530b7068448ebd914dc2537984bbdc2a29f2c28a40c2deafc4b4",
+    "diagnostic_paths": 1
+  }
+}

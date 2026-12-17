@@ -23,7 +23,11 @@
 class Object;
 class PathfindCellList;
 
+#if defined(GENONLINE) && RTS_ZEROHOUR
+typedef UnsignedInt zoneStorageType;
+#else
 typedef UnsignedShort zoneStorageType;
+#endif
 
 #if !RETAIL_COMPATIBLE_PATHFINDING
 #undef RETAIL_COMPATIBLE_PATHFINDING_ALLOCATION
@@ -188,6 +192,18 @@ private:
 
 	PathfindCellInfo *m_info;
 	ObjectID m_obstacleID;	                  ///< the object ID who overlaps this cell
+#if defined(GENONLINE) && RTS_ZEROHOUR
+	zoneStorageType m_zone;
+	UnsignedInt m_blockedByAlly : 1;
+	UnsignedInt m_obstacleIsFence : 1;
+	UnsignedInt m_obstacleIsTransparent : 1;
+	UnsignedInt m_aircraftGoal : 1;
+	UnsignedInt m_pinched : 1;
+	UnsignedInt m_type : 4;
+	UnsignedInt m_flags : 4;
+	UnsignedInt m_connectsToLayer : 5;
+	UnsignedInt m_layer : 5;
+#else
 	UnsignedInt m_blockedByAlly : 1;          ///< True if this cell is blocked by an allied unit.
 	UnsignedInt m_obstacleIsFence : 1;        ///< True if occupied by a fence.
 	UnsignedInt m_obstacleIsTransparent : 1;  ///< True if obstacle is transparent (undefined if obstacleid is invalid)
@@ -200,6 +216,7 @@ private:
 	UnsignedByte m_flags : 4;                 ///< what type of units are in or moving through this cell.
 	UnsignedByte m_connectsToLayer : 4;       ///< This cell can pathfind onto this layer, if > LAYER_TOP.
 	UnsignedByte m_layer : 4;                 ///< Layer of this cell.
+#endif
 };
 
 typedef PathfindCell *PathfindCellP;

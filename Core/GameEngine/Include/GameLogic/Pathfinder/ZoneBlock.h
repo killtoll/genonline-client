@@ -23,7 +23,11 @@
 class PathfindCell;
 class PathfindLayer;
 
+#if defined(GENONLINE) && RTS_ZEROHOUR
+typedef UnsignedInt zoneStorageType;
+#else
 typedef UnsignedShort zoneStorageType;
+#endif
 
 /**
  * This class is a helper class for zone manager.  It maintains information regarding the
@@ -49,6 +53,10 @@ public:
 
 	static void __fastcall resolveBlockZones(Int srcZone, Int targetZone, zoneStorageType* zoneEquivalency, Int sizeOfZE);
 	static void __fastcall resolveZones(Int srcZone, Int targetZone, zoneStorageType* zoneEquivalency, Int sizeOfZE);
+#if defined(GENONLINE) && RTS_ZEROHOUR
+	static zoneStorageType zoneRoot(zoneStorageType *parents, zoneStorageType id, zoneStorageType count);
+	static void joinZones(zoneStorageType *parents, zoneStorageType a, zoneStorageType b, zoneStorageType count);
+#endif
 	static void flattenZones(zoneStorageType* zoneArray, zoneStorageType* zoneHierarchical, Int sizeOfZones);
 	static void applyZone(PathfindCell& targetCell, const PathfindCell& sourceCell, zoneStorageType* zoneEquivalency, Int sizeOfZE);
 	static void applyBlockZone(PathfindCell& targetCell, const PathfindCell& sourceCell, zoneStorageType* zoneEquivalency, Int firstZone, Int sizeOfZE);

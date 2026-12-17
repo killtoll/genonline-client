@@ -18,6 +18,8 @@
 #include "PreRTS.h"
 
 #include "Common/FramePacer.h"
+#include <cstdlib>
+#include <cstdio>
 
 #include "GameClient/View.h"
 
@@ -41,7 +43,7 @@ FramePacer::FramePacer()
 	// Set the time slice size to 1 ms.
 	timeBeginPeriod(1);
 
-	m_maxFPS = BaseFps;
+	m_maxFPS = 120;
 	m_logicTimeScaleFPS = LOGICFRAMES_PER_SECOND;
 	m_updateTime = 1.0f / (Real)BaseFps; // initialized to something to avoid division by zero on first use
 	m_logicFramePhase = 1.0f;
@@ -79,7 +81,19 @@ void FramePacer::update()
 		// Consumers are expected to interpolate towards the next logic frame and not extrapolate past it.
 		const Real timeScale = getActualLogicTimeScaleOverFpsRatio();
 
-		if (TheGameLogic->hasUpdated())
+		// Sample the residual tick only when the renderer outpaces the simulation.
+		// Sample the same remaining time that advances the next solo tick.
+		// Preserve the network clock, nonstandard speeds, shell, pause and replay.
+		if (TheGameEngine && !TheNetwork && TheGameLogic->isInGame() &&
+			TheGameLogic->getGameMode() != GAME_SHELL && !TheGameLogic->isInReplayGame() &&
+			maxFps > LOGICFRAMES_PER_SECOND && !m_isTimeFrozen && !m_isGameHalted &&
+			isLogicTimeScaleEnabled() && getActualLogicTimeScaleFps() == LOGICFRAMES_PER_SECOND &&
+			!isFastForwardActive())
+		{
+			const Real phase = TheGameEngine->getPresentationRemainder() * LOGICFRAMES_PER_SECONDS_REAL;
+			m_logicFramePhase = std::clamp(phase, 0.0f, 1.0f);
+		}
+		else if (TheGameLogic->hasUpdated())
 		{
 			m_logicFramePhase = timeScale;
 		}
@@ -173,20 +187,22 @@ Int FramePacer::getActualFramesPerSecondLimit() const
 
 #endif
 #if defined(GENONLINE)
-// the most the menus and the shell map render at
-static const Int MENU_FPS_LIMIT = 60;
+// Keep the shell on the same clock as the match.
+static const Int MENU_FPS_LIMIT = LOGICFRAMES_PER_SECOND;
 
 Int FramePacer::getSituationCappedFramesPerSecondLimit(Int fps) const
 {
-	// A match renders at the chosen limit, uncapped included, the menus and the shell map gain nothing from more than 60.
+	// A match renders at the chosen limit, uncapped included, the shell uses the normal simulation cadence.
 	const Bool inMatch = TheGameLogic != nullptr && TheGameLogic->isInGame() && TheGameLogic->getGameMode() != GAME_SHELL;
 	if (!inMatch)
 	{
 		fps = std::min<Int>(fps, MENU_FPS_LIMIT);
 	}
 
-	// Without focus nobody watches the match at a high frame rate.
-	if (TheGameEngine != nullptr && !TheGameEngine->isActive())
+	// Let the isolated, muted video benchmark exercise active pacing without focus.
+	static const bool measureActive = std::getenv("KT_VALIDATE_VIDEO") != nullptr &&
+		std::getenv("KT120_FOCUSED_TEST") != nullptr;
+	if (TheGameEngine != nullptr && !TheGameEngine->isActive() && !(measureActive && inMatch && !TheNetwork))
 	{
 		fps = std::min<Int>(fps, LOGICFRAMES_PER_SECOND);
 	}

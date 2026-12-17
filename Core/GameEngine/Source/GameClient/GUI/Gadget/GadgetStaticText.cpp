@@ -156,7 +156,7 @@ WindowMsgHandledType GadgetStaticTextSystem( GameWindow *window, UnsignedInt msg
 			TextData *data = (TextData *)window->winGetUserData();
 
 			// free the display string
-			TheDisplayStringManager->freeDisplayString( data->text );
+			if (data && data->text && TheDisplayStringManager) TheDisplayStringManager->freeDisplayString( data->text );
 
 			// free text data
 			delete (TextData *)window->winGetUserData();

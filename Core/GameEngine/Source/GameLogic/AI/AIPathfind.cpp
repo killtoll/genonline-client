@@ -28,6 +28,12 @@
 #include "PreRTS.h"	// This must go first in EVERY cpp file in the GameEngine
 
 #include "GameLogic/AIPathfind.h"
+#if defined(GENONLINE) && RTS_ZEROHOUR
+#include "Common/Errors.h"
+#include <cstdio>
+#include <cstdlib>
+#include "Common/MapReaderWriterInfo.h"
+#endif
 #include "GameLogic/Pathfinder/PathfindConstants.h"
 
 #include "Common/PerfTimer.h"
@@ -307,7 +313,15 @@ Bool Pathfinder::isPointOnWall(const Coord3D *pos)
 PathfindLayerEnum Pathfinder::addBridge(Bridge *theBridge)
 {
 	Int layer = LAYER_GROUND+1;
+#if defined(GENONLINE) && RTS_ZEROHOUR
+	while (layer <= LAYER_LAST) {
+		if (layer == LAYER_WALL) {
+			++layer;
+			continue;
+		}
+#else
 	while (layer<=LAYER_WALL) {
+#endif
 		if (m_layers[layer].isUnused()) {
 			if (m_layers[layer].init(theBridge, (PathfindLayerEnum)layer) ) {
 				return (PathfindLayerEnum)layer;
@@ -877,6 +891,12 @@ void Pathfinder::newMap()
 	bounds.hi.y = REAL_TO_INT_FLOOR(terrainExtent.hi.y / PATHFIND_CELL_SIZE_F);
 	bounds.hi.x--;
 	bounds.hi.y--;
+#if defined(GENONLINE) && RTS_ZEROHOUR
+	if (bounds.lo.x || bounds.lo.y || bounds.hi.x < 0 || bounds.hi.y < 0 ||
+	    bounds.hi.x >= MAX_MAP_DIMENSION || bounds.hi.y >= MAX_MAP_DIMENSION ||
+	    bounds.hi.x + 1 > MAX_MAP_AREA / (bounds.hi.y + 1))
+		throw ERROR_CORRUPT_FILE_FORMAT;
+#endif
 	Bool dataAllocated = false;
 	if (m_extent.hi.x==bounds.hi.x && m_extent.hi.y==bounds.hi.y) {
 		if (m_blockOfMapCells != nullptr && m_map!=nullptr) {
@@ -896,8 +916,13 @@ void Pathfinder::newMap()
 		for (i=0; i<=bounds.hi.x; i++) {
 			m_map[i] = &m_blockOfMapCells[i*(bounds.hi.y+1)];
 		}
+#if defined(GENONLINE) && RTS_ZEROHOUR
+		for (i=0; i<=LAYER_LAST; i++) {
+			if (i != LAYER_WALL && !m_layers[i].isUnused()) {
+#else
 		for (i=0; i<LAYER_LAST; i++) {
 			if (!m_layers[i].isUnused()) {
+#endif
 				m_layers[i].allocateCells(&m_extent);
 			}
 		}
@@ -986,14 +1011,20 @@ void Pathfinder::classifyMap()
 		}
 	}
 #endif
+#if defined(GENONLINE) && RTS_ZEROHOUR
+	for (i=0; i<=LAYER_LAST; i++) {
+		if (i != LAYER_WALL && !m_layers[i].isUnused()) {
+#else
 	for (i=0; i<LAYER_LAST; i++) {
 		if (!m_layers[i].isUnused()) {
+#endif
 			m_layers[i].classifyCells();
 		}
 	}
 	if (!m_layers[LAYER_WALL].isUnused()) {
 		m_layers[LAYER_WALL].classifyWallCells(m_wallPieces, m_numWallPieces);
 	}
+
 	m_zoneManager.calculateZones(m_map, m_layers, m_extent);
 }
 

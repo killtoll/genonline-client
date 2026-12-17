@@ -179,11 +179,15 @@ enum WeaponSlotType CPP_11(: Int)
 // Pathfind layers - ground is the first layer, each bridge is another. jba.
 // Layer 1 is the ground.
 // Layer 2 is the top layer - bridge if one is present, ground otherwise.
-// Layer 2 - LAYER_LAST -1 are bridges.
+// Layers 2 through 14 are bridges. Zero Hour in Generals Online also uses 16.
 // Layer_WALL is a special "wall" layer for letting units run around on top of a wall
 // made of structures.
 // Note that the bridges just index in the pathfinder, so you don't actually
 // have a LAYER_BRIDGE_1 enum value.
+#if defined(GENONLINE) && RTS_ZEROHOUR
+enum PathfindLayerEnum CPP_11(: Int) {LAYER_INVALID = 0, LAYER_GROUND = 1, LAYER_WALL = 15, LAYER_LAST=16};
+#else
 enum PathfindLayerEnum CPP_11(: Int) {LAYER_INVALID = 0, LAYER_GROUND = 1, LAYER_WALL = 15, LAYER_LAST=15};
+#endif
 
 //-------------------------------------------------------------------------------------------------

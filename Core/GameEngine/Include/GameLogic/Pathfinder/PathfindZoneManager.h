@@ -25,7 +25,11 @@ class PathfindCell;
 class PathfindLayer;
 class ZoneBlock;
 
+#if defined(GENONLINE) && RTS_ZEROHOUR
+typedef UnsignedInt zoneStorageType;
+#else
 typedef UnsignedShort zoneStorageType;
+#endif
 
 /**
  * This class manages the zones in the map.  A zone is an area in the map that
@@ -80,9 +84,9 @@ private:
 	ZoneBlock			**m_zoneBlocks;						///< Zone blocks as a matrix - contains matrix indexing into the map.
 	ICoord2D			m_zoneBlockExtent;				///< Zone block extents. Not the same scale as the pathfind extents.
 
-	UnsignedShort m_maxZone;								///< Max zone used.
+	zoneStorageType m_maxZone;								///< Max zone used.
 	UnsignedInt		m_nextFrameToCalculateZones;		///< When should I recalculate, next?.
-	UnsignedShort m_zonesAllocated;
+	zoneStorageType m_zonesAllocated;
 	zoneStorageType *m_groundCliffZones;
 	zoneStorageType *m_groundWaterZones;
 	zoneStorageType *m_groundRubbleZones;
