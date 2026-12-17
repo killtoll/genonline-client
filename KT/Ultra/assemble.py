@@ -33,15 +33,26 @@ def assemble():
                 with zipfile.ZipFile(file) as archive:
                     archive.extractall(app)
         client = app / "Client"
-        source = ROOT
+        source = work / "source"
         if (ROOT / ".git").exists():
             archive = work / "data.zip"
             subprocess.run(["git", "archive", "--format=zip", "-o", str(archive), "HEAD",
                             "GenOnline/data", "GenOnline/tools/pack_genonline_data.py"],
                            cwd=ROOT, check=True)
-            source = work / "source"
             with zipfile.ZipFile(archive) as data:
                 data.extractall(source)
+        else:
+            shutil.copytree(ROOT / "GenOnline/data", source / "GenOnline/data")
+            (source / "GenOnline/tools").mkdir(parents=True)
+            shutil.copyfile(ROOT / "GenOnline/tools/pack_genonline_data.py",
+                            source / "GenOnline/tools/pack_genonline_data.py")
+        # The tested Windows pack uses CRLF for these three LF files in Git.
+        for name in ("Window/Menus/GenOnlineFeedbackDialog.wnd",
+                     "Window/Menus/MainMenuVersion.wnd",
+                     "Data/INI/MappedImages/TextureSize_512/ZZ_GenOnline_PingWheel.INI"):
+            path = source / "GenOnline/data/core" / name
+            lines = path.read_bytes().replace(b"\r\n", b"\n")
+            path.write_bytes(lines.replace(b"\n", b"\r\n"))
         packer = source / "GenOnline/tools/pack_genonline_data.py"
         subprocess.run([sys.executable, str(packer), "zerohour", "2026.12.5", str(client / "data")],
                        check=True)
