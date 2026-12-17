@@ -6499,6 +6499,19 @@ StateReturnType AIEnterState::update()
 				}
 				Bool closeEnough = dx*dx+dy*dy < sqr(radius);
 				if (closeEnough) {
+#if !RETAIL_COMPATIBLE_CRC
+					// GenOnline @bugfix arcticdolphin 17/12/2026 Infantry can finish an enter order without a collision on uneven ground.
+					if (goal->isDisabledByType(DISABLED_UNMANNED) && goal->isKindOf(KINDOF_VEHICLE) &&
+						obj->isKindOf(KINDOF_INFANTRY) && !obj->isKindOf(KINDOF_REJECT_UNMANNED))
+					{
+						if (!obj->getPhysics() || obj->getContainedBy() || obj->isDestroyed() || goal->isDestroyed())
+							return STATE_FAILURE;
+						if (goal->checkAndDetonateBoobyTrap(obj) && (goal->isEffectivelyDead() || obj->isEffectivelyDead()))
+							return STATE_FAILURE;
+						obj->getPhysics()->takeControlOfUnmannedVehicle(goal);
+						return STATE_SUCCESS;
+					}
+#endif
 					// Grab the container and force ourselves into it.
 					// This case is primarily to handle transports on the map border for scripted setup.
 					// The partition manager doesn't generate collisions in the border area, so we have to
