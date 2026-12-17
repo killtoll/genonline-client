@@ -595,6 +595,24 @@ Object* StealthUpdate::calcStealthOwner()
 
 //-------------------------------------------------------------------------------------------------
 //-------------------------------------------------------------------------------------------------
+#if !RETAIL_COMPATIBLE_CRC
+void StealthUpdate::onCapture(Player* oldOwner, Player* newOwner)
+{
+	Object* self = getObject();
+	if (oldOwner == newOwner || newOwner != ThePlayerList->getNeutralPlayer() ||
+		!self->isDisabledByType(DISABLED_UNMANNED) || !self->isKindOf(KINDOF_VEHICLE) ||
+		self->isKindOf(KINDOF_DRONE) || canDisguise())
+		return;
+
+	// GenOnline @bugfix arcticdolphin 17/12/2026 Driver loss suspends updates even when another disable was already active.
+	m_detectionExpiresFrame = 0;
+	self->clearStatus(MAKE_OBJECT_STATUS_MASK2(OBJECT_STATUS_STEALTHED, OBJECT_STATUS_DETECTED));
+	Drawable* draw = self->getDrawable();
+	if (draw)
+		draw->setStealthLook(STEALTHLOOK_NONE);
+}
+#endif
+
 UpdateSleepTime StealthUpdate::calcSleepTime() const
 {
 	return m_enabled ? UPDATE_SLEEP_NONE : UPDATE_SLEEP_FOREVER;

@@ -123,6 +123,9 @@ public:
 
 
 	virtual UpdateSleepTime update() override;
+#if !RETAIL_COMPATIBLE_CRC
+	virtual void onCapture(Player* oldOwner, Player* newOwner) override;
+#endif
 
 	//Still gets called, even if held -ML
 	virtual DisabledMaskType getDisabledTypesToProcess() const override { return MAKE_DISABLED_MASK( DISABLED_HELD ); }
