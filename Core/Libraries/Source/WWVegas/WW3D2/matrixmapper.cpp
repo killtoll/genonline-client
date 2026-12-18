@@ -212,11 +212,9 @@ CompositeMatrixMapperClass::CompositeMatrixMapperClass(TextureMapperClass *inter
 
 CompositeMatrixMapperClass::CompositeMatrixMapperClass(const CompositeMatrixMapperClass & src) :
 	MatrixMapperClass(src),
+	// TheSuperHackers @bugfix killtoll 18/12/2026 Clone() already returns one reference, so do not add another one.
 	InternalMapper(src.InternalMapper ? src.InternalMapper->Clone() : nullptr)
 {
-	if (InternalMapper) {
-		InternalMapper->Add_Ref();
-	}
 }
 
 CompositeMatrixMapperClass::~CompositeMatrixMapperClass()
