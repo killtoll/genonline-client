@@ -281,6 +281,33 @@ void OpenContain::addOrRemoveObjFromWorld(Object* obj, Bool add)
 	}
 }
 
+#if !RETAIL_COMPATIBLE_CRC
+//-------------------------------------------------------------------------------------------------
+/** Order the passengers of 'container' (and their passengers) to stop attacking if their
+	* container does not allow them to fire. Used after 'container' got loaded into another container. */
+static void stopPassengersThatCannotFire( Object *container )
+{
+	ContainModuleInterface *contain = container->getContain();
+	if( contain == nullptr )
+		return;
+
+	const ContainedItemsList *items = contain->getContainedItemsList();
+	if( items == nullptr )
+		return;
+
+	for( ContainedItemsList::const_iterator it = items->begin(); it != items->end(); )
+	{
+		Object *passenger = *it;
+		++it;
+
+		if( !contain->isPassengerAllowedToFire( passenger->getID() ) && passenger->getAI() )
+			passenger->getAI()->aiIdle( CMD_FROM_AI );
+
+		stopPassengersThatCannotFire( passenger );
+	}
+}
+#endif
+
 //-------------------------------------------------------------------------------------------------
 /** Add 'rider' to the m_containList of objects in this module.
 	* This will trigger an onContaining event for the object that this module
@@ -390,6 +417,11 @@ void OpenContain::addToContain( Object *rider )
 
 	// trigger an onContainedBy event for the object that just got "eaten" by us
 	rider->onContainedBy( getObject() );
+
+#if !RETAIL_COMPATIBLE_CRC
+	// TheSuperHackers @bugfix killtoll 18/12/2026 Stop the passengers of a loaded container (e.g. Humvee in Chinook) from attacking when they are not allowed to fire from inside it.
+	stopPassengersThatCannotFire( rider );
+#endif
 
 	doLoadSound();
 
