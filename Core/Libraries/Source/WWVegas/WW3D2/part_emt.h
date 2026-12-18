@@ -166,7 +166,8 @@ class ParticleEmitterClass : public RenderObjClass
 		// Yet another way to make an emitter stop rendering (besides setting Hidden or Animation_Hidden).
 		// We added this because we needed a way independent from the other two. This would be appropriate
 		// to set, for example, when setting RINFO_OVERRIDE_ADDITIONAL_PASSES_ONLY on the container.
-		void						Set_Invisible(bool onoff)	{ IsInvisible = onoff; }
+		// TheSuperHackers @bugfix killtoll 18/12/2026 Start or stop emission when the invisible state changes, like the other visibility setters.
+		void						Set_Invisible(bool onoff)	{ IsInvisible = onoff; Update_On_Visibility(); }
 		bool						Is_Invisible()			{ return IsInvisible; }
 
 		// Change starting position/velocity/acceleration parameters:
