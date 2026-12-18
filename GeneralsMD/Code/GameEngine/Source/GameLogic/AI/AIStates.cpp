@@ -6861,9 +6861,13 @@ StateReturnType AIGuardState::onEnter()
 	// now that essential parameters are set, set the machine's initial state
 	if (m_guardMachine->initDefaultState() == STATE_FAILURE)
 		return STATE_FAILURE;
-	return m_guardMachine->setState(AI_GUARD_RETURN);
 
-	obj->getControllingPlayer()->getAcademyStats()->recordGuardAbilityUsed();
+	// TheSuperHackers @bugfix killtoll 18/12/2026 Record the guard ability before returning. It was unreachable after the return.
+	Player *player = obj->getControllingPlayer();
+	if (player)
+		player->getAcademyStats()->recordGuardAbilityUsed();
+
+	return m_guardMachine->setState(AI_GUARD_RETURN);
 }
 
 //----------------------------------------------------------------------------------------------------------
