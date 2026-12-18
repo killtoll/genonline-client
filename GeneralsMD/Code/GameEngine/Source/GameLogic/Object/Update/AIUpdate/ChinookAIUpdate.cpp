@@ -1140,7 +1140,15 @@ UpdateSleepTime ChinookAIUpdate::update()
 	{
 	  if (SupplyTruckAIUpdate::isIdle())
 		{
+#if !RETAIL_COMPATIBLE_CRC
+			// TheSuperHackers @bugfix killtoll 18/12/2026 Keep a deferred guard command until the passengers have boarded or exited.
+			const AICommandType pendingCmd = m_pendingCommand.getCommandType();
+			const Bool holdGuardCommand = m_hasPendingCommand && waitingToEnterOrExit && m_flightStatus == CHINOOK_LANDED &&
+				(pendingCmd == AICMD_GUARD_POSITION || pendingCmd == AICMD_GUARD_OBJECT || pendingCmd == AICMD_GUARD_AREA);
+			if (m_hasPendingCommand && !holdGuardCommand)
+#else
 			if (m_hasPendingCommand)
+#endif
 			{
 				AICommandParms parms(AICMD_MOVE_TO_POSITION, CMD_FROM_AI);	// values don't matter, will be wiped by next line
 				m_pendingCommand.reconstitute(parms);
@@ -1156,6 +1164,37 @@ UpdateSleepTime ChinookAIUpdate::update()
 				setMyState(TAKING_OFF, nullptr, nullptr, CMD_FROM_AI);
 			}
 		}
+#if !RETAIL_COMPATIBLE_CRC
+		// TheSuperHackers @bugfix killtoll 18/12/2026 Guarding Chinooks and Helixes land for passengers that want to board or exit, then resume guarding.
+		else if (waitingToEnterOrExit &&
+				m_flightStatus == CHINOOK_FLYING &&
+				!m_hasPendingCommand &&
+				m_airfieldForHealing == INVALID_ID &&
+				getAIStateType() == AI_GUARD)
+		{
+			// Landing clears the state machine, so defer a command that restores the current guard.
+			AICommandType guardCmd = AICMD_NO_COMMAND;
+			switch (getGuardTargetType())
+			{
+				case GUARDTARGET_LOCATION: guardCmd = AICMD_GUARD_POSITION; break;
+				case GUARDTARGET_OBJECT: guardCmd = AICMD_GUARD_OBJECT; break;
+				case GUARDTARGET_AREA: guardCmd = AICMD_GUARD_AREA; break;
+				default: break;
+			}
+
+			if (guardCmd != AICMD_NO_COMMAND)
+			{
+				AICommandParms parms(guardCmd, CMD_FROM_AI);
+				parms.m_pos = *getGuardLocation();
+				parms.m_obj = TheGameLogic->findObjectByID(getGuardObject());
+				parms.m_polygon = getAreaToGuard();
+				parms.m_intValue = getGuardMode();
+				m_pendingCommand.store(parms);
+				m_hasPendingCommand = true;
+				setMyState(LANDING, nullptr, nullptr, CMD_FROM_AI);
+			}
+		}
+#endif
 
 
 #if defined(GENONLINE)
