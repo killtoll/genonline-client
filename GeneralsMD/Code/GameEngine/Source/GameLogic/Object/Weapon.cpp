@@ -93,6 +93,9 @@
 // damage is ALWAYS 3d
 const DistanceCalculationType DAMAGE_RANGE_CALC_TYPE = FROM_BOUNDINGSPHERE_3D;
 
+// TheSuperHackers @bugfix killtoll 18/12/2026 Safety margin (about 0.6 degrees) kept inside the target pitch limits when picking a spot to shoot from.
+const Real TARGET_PITCH_MARGIN = 0.01f;
+
 //-------------------------------------------------------------------------------------------------
 static void parsePerVetLevelAsciiString( INI* ini, void* /*instance*/, void * store, const void* /*userData*/ )
 {
@@ -2454,6 +2457,14 @@ Bool Weapon::isGoalPosWithinAttackRange(const Object *source, const Coord3D* goa
 	{
 		return false;
 	}
+
+#if !RETAIL_COMPATIBLE_CRC
+	// TheSuperHackers @bugfix killtoll 18/12/2026 A goal position must also have the target inside the pitch limits,
+	// so the attack path leads to a spot the weapon can actually fire from (issue 2154).
+	if (distSqr <= attackRangeSqr && target != nullptr && !target->isKindOf(KINDOF_BRIDGE))
+		return isWithinTargetPitchFrom(source, goalPos, target, TARGET_PITCH_MARGIN);
+#endif
+
 	return (distSqr <= attackRangeSqr);
 }
 
@@ -2943,10 +2954,16 @@ WeaponStatus Weapon::getStatus() const
 //-------------------------------------------------------------------------------------------------
 Bool Weapon::isWithinTargetPitch(const Object *source, const Object *victim) const
 {
+	return isWithinTargetPitchFrom(source, source->getPosition(), victim, 0.0f);
+}
+
+//-------------------------------------------------------------------------------------------------
+Bool Weapon::isWithinTargetPitchFrom(const Object *source, const Coord3D *sourcePos, const Object *victim, Real pitchMargin) const
+{
 	if (isContactWeapon() || !isPitchLimited())
 		return true;
 
-	const Coord3D* src = source->getPosition();
+	const Coord3D* src = sourcePos;
 	const Coord3D* dst = victim->getPosition();
 
 	const Real ACCEPTABLE_DZ = 10.0f;
@@ -2956,14 +2973,64 @@ Bool Weapon::isWithinTargetPitch(const Object *source, const Object *victim) con
 	Real minPitch, maxPitch;
 	source->getGeometryInfo().calcPitches(*src, victim->getGeometryInfo(), *dst, minPitch, maxPitch);
 
+	const Real minLimit = m_template->getMinTargetPitch() + pitchMargin;
+	const Real maxLimit = m_template->getMaxTargetPitch() - pitchMargin;
+
 	// if there's any intersection between the the two pitch ranges, we're good to go.
-	if ((minPitch >= m_template->getMinTargetPitch() && minPitch <= m_template->getMaxTargetPitch()) ||
-			(maxPitch >= m_template->getMinTargetPitch() && maxPitch <= m_template->getMaxTargetPitch()) ||
-			(minPitch <= m_template->getMinTargetPitch() && maxPitch >= m_template->getMaxTargetPitch()))
+	if ((minPitch >= minLimit && minPitch <= maxLimit) ||
+			(maxPitch >= minLimit && maxPitch <= maxLimit) ||
+			(minPitch <= minLimit && maxPitch >= maxLimit))
 		return true;
 
 	//DEBUG_LOG(("pitch %f-%f is out of range",rad2deg(minPitch),rad2deg(maxPitch),rad2deg(m_template->getMinTargetPitch()),rad2deg(m_template->getMaxTargetPitch())));
 	return false;
+}
+
+//-------------------------------------------------------------------------------------------------
+// Pitch is atan(dz / horizontal distance), so a target that is too high or too low can be brought
+// inside the pitch window by standing farther away. That only helps if the distance needed is still
+// within attack range. Ground height at the new spot is not known here, the pathfinder re-checks it.
+Bool Weapon::isPitchFixableByMoving(const Object *source, const Object *victim) const
+{
+	if (isContactWeapon() || !isPitchLimited())
+		return false;
+
+	if (isWithinTargetPitch(source, victim))
+		return false;	// nothing to fix
+
+	Coord3D srcCenter;
+	source->getGeometryInfo().getCenterPosition(*source->getPosition(), srcCenter);
+
+	const Coord3D* dst = victim->getPosition();
+	const GeometryInfo& victimGeom = victim->getGeometryInfo();
+	const Real dzBottom = (dst->z - victimGeom.getMaxHeightBelowPosition()) - srcCenter.z;
+	const Real dzTop = (dst->z + victimGeom.getMaxHeightAbovePosition()) - srcCenter.z;
+
+	Real neededDist;
+	if (dzBottom > 0.0f)
+	{
+		// victim is above us: its lowest point must come down to the max pitch.
+		const Real limit = m_template->getMaxTargetPitch() - TARGET_PITCH_MARGIN;
+		if (limit <= 0.0f)
+			return false;
+		neededDist = dzBottom / WWMath::Tan(limit);
+	}
+	else if (dzTop < 0.0f)
+	{
+		// victim is below us: its highest point must come up to the min pitch.
+		const Real limit = -(m_template->getMinTargetPitch() + TARGET_PITCH_MARGIN);
+		if (limit <= 0.0f)
+			return false;
+		neededDist = -dzTop / WWMath::Tan(limit);
+	}
+	else
+	{
+		return false;
+	}
+
+	// leave a little room, so the spot is not teetering on the edge of the attack range.
+	const Real maxDist = getAttackDistance(source, victim, dst) - PATHFIND_CELL_SIZE_F;
+	return neededDist <= maxDist;
 }
 
 //-------------------------------------------------------------------------------------------------

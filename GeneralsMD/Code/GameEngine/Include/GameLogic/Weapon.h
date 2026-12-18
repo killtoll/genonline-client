@@ -735,6 +735,10 @@ public:
 
 	Bool isPitchLimited() const { return m_pitchLimited; }
 	Bool isWithinTargetPitch(const Object *source, const Object *victim) const;
+	// Same test as above, but as if the source stood at sourcePos. pitchMargin shrinks the allowed pitch window.
+	Bool isWithinTargetPitchFrom(const Object *source, const Coord3D *sourcePos, const Object *victim, Real pitchMargin) const;
+	// True if the victim is outside the pitch window now, but standing farther away (within attack range) would fix it.
+	Bool isPitchFixableByMoving(const Object *source, const Object *victim) const;
 
 	//Leech range functionality simply means this weapon has unlimited range temporarily. How it works is if the
 	//weapon template has the LeechRangeWeapon set, it means that once the unit has closed to standard weapon range

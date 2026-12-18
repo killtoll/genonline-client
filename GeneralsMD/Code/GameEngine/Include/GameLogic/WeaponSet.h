@@ -206,6 +206,7 @@ private:
 	Bool											m_hasDamageWeapon;
 
 	Bool isAnyWithinTargetPitch(const Object* obj, const Object* victim) const;
+	Bool isAnyPitchFixableByMoving(const Object* obj, const Object* victim) const;
 
 protected:
 	// snapshot methods

@@ -499,6 +499,23 @@ Bool WeaponSet::isAnyWithinTargetPitch(const Object* obj, const Object* victim) 
 }
 
 //-------------------------------------------------------------------------------------------------
+Bool WeaponSet::isAnyPitchFixableByMoving(const Object* obj, const Object* victim) const
+{
+	if (!m_hasPitchLimit)
+		return false;
+
+	for( Int i = 0; i < WEAPONSLOT_COUNT;	i++ )
+	{
+		const Weapon* weapon = m_weapons[ i ];
+		if (weapon && weapon->isPitchFixableByMoving(obj, victim))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+//-------------------------------------------------------------------------------------------------
 CanAttackResult WeaponSet::getAbleToAttackSpecificObject( AbleToAttackType attackType, const Object* source, const Object* victim, CommandSourceType commandSource, WeaponSlotType specificSlot ) const
 {
 
@@ -755,8 +772,20 @@ CanAttackResult WeaponSet::getAbleToUseWeaponAgainstTarget( AbleToAttackType att
 		if( !victim )
 			return okResult;
 
+#if RETAIL_COMPATIBLE_CRC
 		if (!isAnyWithinTargetPitch(source, victim))
 			return ATTACKRESULT_INVALID_SHOT;
+#else
+		if (!isAnyWithinTargetPitch(source, victim))
+		{
+			// TheSuperHackers @bugfix killtoll 18/12/2026 A target outside the pitch limits can still be attacked
+			// after moving to a spot farther away. Units that pick their own targets never walk there.
+			if (commandSource == CMD_FROM_AI || !source->isMobile() || !isAnyPitchFixableByMoving(source, victim))
+				return ATTACKRESULT_INVALID_SHOT;
+
+			okResult = ATTACKRESULT_POSSIBLE_AFTER_MOVING;
+		}
+#endif
 
 		Int first, last;
 		if( isCurWeaponLocked() )
@@ -919,8 +948,17 @@ Bool WeaponSet::chooseBestWeaponForTarget(const Object* obj, const Object* victi
 		if (!(weapon->getAntiMask() & getVictimAntiMask(victim)))
 			continue;
 
+#if RETAIL_COMPATIBLE_CRC
 		if (!weapon->isWithinTargetPitch(obj, victim))
 			continue;
+#else
+		// TheSuperHackers @bugfix killtoll 18/12/2026 Keep a weapon that can fire once the unit has moved to a better spot.
+		if (!weapon->isWithinTargetPitch(obj, victim))
+		{
+			if (cmdSource == CMD_FROM_AI || !obj->isMobile() || !weapon->isPitchFixableByMoving(obj, victim))
+				continue;
+		}
+#endif
 
 		Real damage = weapon->estimateWeaponDamage(obj, victim);
 		Real attackRange = weapon->getAttackRange(obj);

@@ -1109,6 +1109,19 @@ Squad *AIStateMachine::getGoalSquad()
 	return m_goalSquad;
 }
 
+#if !RETAIL_COMPATIBLE_CRC
+// TheSuperHackers @bugfix killtoll 18/12/2026 True if the victim is outside the weapon's pitch limits, but standing
+// at another spot (still in attack range) would fix that. Units that chose their own target never reposition.
+static Bool needsPitchReposition( Object *obj, const Weapon *weapon, const Object *victim )
+{
+	AIUpdateInterface *ai = obj->getAI();
+	if (!ai || ai->getLastCommandSource() == CMD_FROM_AI || ai->isBlockedAndStuck() || !obj->isMobile())
+		return false;
+
+	return weapon->isPitchFixableByMoving(obj, victim);
+}
+#endif
+
 // State transition conditions ----------------------------------------------------------------------------
 /**
  * Return true if the machine's owner's current weapon's range
@@ -1165,6 +1178,13 @@ Bool outOfWeaponRangeObject( State *thisState, void* userData )
 			//	victim->getID(), victim->getTemplate()->getName().str()));
 			return true;
 		}
+#if !RETAIL_COMPATIBLE_CRC
+		// TheSuperHackers @bugfix killtoll 18/12/2026 In range, but the target is above or below the pitch limits: go chase a better spot.
+		if (!weapon->hasLeechRange() && needsPitchReposition(obj, weapon, victim))
+		{
+			return true;
+		}
+#endif
 	}
 
 	return false;
@@ -2620,7 +2640,12 @@ StateReturnType AIAttackApproachTargetState::onEnter()
 		{
 			return STATE_FAILURE;
 		}
+#if RETAIL_COMPATIBLE_CRC
 		if (weapon->isWithinAttackRange(source, victim))
+#else
+		// TheSuperHackers @bugfix killtoll 18/12/2026 Being in range is not enough when the target is outside the pitch limits.
+		if (weapon->isWithinAttackRange(source, victim) && !needsPitchReposition(source, weapon, victim))
+#endif
 		{
 			Bool viewBlocked = false;
 			if (source && victim && ai->isDoingGroundMovement() && !victim->isSignificantlyAboveTerrain())
@@ -2737,7 +2762,11 @@ StateReturnType AIAttackApproachTargetState::updateInternal()
 		{
 			return STATE_SUCCESS;
 		}
+#if RETAIL_COMPATIBLE_CRC
 		if (m_stopIfInRange && weapon && weapon->isWithinAttackRange(source, victim))
+#else
+		if (m_stopIfInRange && weapon && weapon->isWithinAttackRange(source, victim) && !needsPitchReposition(source, weapon, victim))
+#endif
 		{
 			Bool viewBlocked = false;
 			if (victim && ai->isDoingGroundMovement() && !victim->isSignificantlyAboveTerrain())
