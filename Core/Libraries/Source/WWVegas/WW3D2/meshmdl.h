@@ -129,7 +129,7 @@ class GapFillerClass
 	GapFillerClass& operator = (const GapFillerClass&) FUNCTION_DELETE;
 public:
 	GapFillerClass(MeshModelClass* mmc);
-	GapFillerClass(const GapFillerClass& that);
+	GapFillerClass(const GapFillerClass& that, MeshModelClass* mmc);
 	~GapFillerClass();
 
 	WWINLINE const TriIndex* Get_Polygon_Array() const { return PolygonArray; }

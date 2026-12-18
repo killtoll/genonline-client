@@ -136,7 +136,7 @@ MeshModelClass & MeshModelClass::operator = (const MeshModelClass & that)
 		GapFiller=nullptr;
 
 		if (that.GapFiller)
-			GapFiller=W3DNEW GapFillerClass(*that.GapFiller);
+			GapFiller=W3DNEW GapFillerClass(*that.GapFiller, this);
 	}
 	return * this;
 }
@@ -448,7 +448,7 @@ GapFillerClass::GapFillerClass(MeshModelClass* mmc_) : mmc(nullptr), PolygonCoun
 	}
 }
 
-GapFillerClass::GapFillerClass(const GapFillerClass& that) : mmc(nullptr), PolygonCount(that.PolygonCount)
+GapFillerClass::GapFillerClass(const GapFillerClass& that, MeshModelClass* mmc_) : mmc(nullptr), PolygonCount(that.PolygonCount)
 {
 	//DMS - We cannot take a reference to the mesh model here!  This is because the mesh model
 	// class OWNS the GapFiller class (allocated via NEW).  If we take a reference here, there
@@ -456,7 +456,10 @@ GapFillerClass::GapFillerClass(const GapFillerClass& that) : mmc(nullptr), Polyg
 	// not being destroyed.
 	//
 //	REF_PTR_SET(mmc,that.mmc);
-	mmc = that.mmc;
+	// TheSuperHackers @bugfix killtoll 18/12/2026 Bind the copy to the mesh model that owns it, not the source model.
+	// The destructor uses mmc, so keeping the source model left a dangling pointer if the source was released first.
+	mmc = mmc_;
+	WWASSERT(mmc->Get_Pass_Count() == that.mmc->Get_Pass_Count());
 
 	ArraySize=that.ArraySize;
 	PolygonArray=W3DNEWARRAY TriIndex[ArraySize];
