@@ -100,11 +100,23 @@ void MotionChannelClass::Free()
 bool MotionChannelClass::Load_W3D(ChunkLoadClass & cload)
 {
 	int size = cload.Cur_Chunk_Length();
+	if (size < (int)sizeof(W3dAnimChannelStruct)) {
+		return false;
+	}
 	// There was a bug in the exporter which saved too much data, so let's try and not load everything.
 	unsigned int saved_datasize = (size - sizeof(W3dAnimChannelStruct));
 
 	W3dAnimChannelStruct chan;
 	if (cload.Read(&chan,sizeof(W3dAnimChannelStruct)) != sizeof(W3dAnimChannelStruct)) {
+		return false;
+	}
+
+	// TheSuperHackers @bugfix killtoll 18/12/2026 Reject channel metadata that would size Data to zero floats,
+	// wrap the frame count, or describe more data than the chunk contains.
+	if (chan.VectorLen == 0 || chan.LastFrame < chan.FirstFrame) {
+		return false;
+	}
+	if ((unsigned int)(chan.LastFrame - chan.FirstFrame + 1) * chan.VectorLen - 1 > saved_datasize / sizeof(float32)) {
 		return false;
 	}
 
